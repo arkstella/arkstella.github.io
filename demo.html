@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guidance in place</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181b1f);--ink:light-dark(#17202a,#eef0f2);--soft:light-dark(#566270,#a9b3bd);--line:light-dark(#d3d8dc,#3c434b);--blue:light-dark(#1457d9,#8fb4ff);--on:light-dark(#fff,#10151b);--part:light-dark(#1457d9,#7fa9ff);--scr:light-dark(#c0532f,#f08c66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#view{position:relative;background:#cfd4d6;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#dock{position:absolute;left:12px;right:12px;bottom:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#dock button{border:0;border-radius:10px;padding:0 26px;min-height:54px;font-weight:600;font-size:18px;box-shadow:0 4px 16px #0003}
+#act{background:#1457d9;color:#fff}#act[data-c=green]{background:#0b7a2a}#act[data-c=red]{background:#c8201c}#act:disabled{background:#fff;color:#4a5561;cursor:default}#look{background:#fff;color:#17202a}#look[aria-pressed=true]{background:#17202a;color:#fff}
+#load{position:absolute;inset:0;display:grid;place-content:center;color:#17202a;padding:24px;text-align:center;background:#cfd4d6}
+aside{padding:26px 24px;overflow-y:auto;height:100%}h1{font-size:32px;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:18px;margin:26px 0 8px}p{margin:0 0 10px}
+fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0;margin-bottom:6px}.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;display:grid;place-items:center;min-height:44px;padding:4px 8px;text-align:center;line-height:1.2;cursor:pointer}.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(:checked){background:var(--blue);color:var(--on);font-weight:600}.seg label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:-5px}
+.s{color:var(--soft);font-size:14px}.met{margin:0 0 16px}.met h3{font-size:15px;margin:0 0 4px}.met div{display:grid;grid-template-columns:86px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;line-height:1.7}.met i{display:block;height:10px;border-radius:5px;background:var(--part)}.met div+div i{background:var(--scr)}.met span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:0 16px;margin:0 8px 8px 0}.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){html,body{height:auto}body{display:block;overflow:auto}#view{height:66vh;min-height:420px}aside{height:auto;padding:22px 16px 32px}h1{font-size:28px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="view"><canvas id="c" tabindex="0" aria-label="3D robot workstation. Drag the gripper, or use the arrow keys to move it."></canvas><div id="load">Loading the workstation</div>
+<div id="dock"><button id="look" aria-pressed="false">Show guidance</button><button id="act">Start</button></div><div id="live" class="hid" aria-live="polite"></div></div>
+<aside>
+<h1>Guidance in place</h1>
+<p>Guide the robot by hand and carry the part from A to B. The interface floats in front of you, then disappears as soon as you move.</p>
+<fieldset id="where"><legend>Guidance appears</legend><div class="seg"><label><input type="radio" name="where" id="w1" value="part">In front of you</label><label><input type="radio" name="where" id="w2" value="screen">Side screen</label></div></fieldset>
+<fieldset id="how"><legend>Instructions</legend><div class="seg"><label><input type="radio" name="how" id="h1" value="text">Text</label><label><input type="radio" name="how" id="h2" value="speech">Speech</label><label><input type="radio" name="how" id="h3" value="both">Both</label></div></fieldset>
+<fieldset id="cam"><legend>View</legend><div class="seg"><label><input type="radio" name="cam" id="v1" value="worker">Worker’s eyes</label><label><input type="radio" name="cam" id="v2" value="over">Overview</label></div></fieldset>
+<p class="s" id="nospeech" hidden style="margin-top:8px">This browser cannot speak, so Speech will be silent.</p>
+<h2>Your two latest runs</h2><div id="runs"></div>
+<h2>Controls</h2>
+<p class="s">Drag the gripper, or use the arrow keys. Click the buttons on the interface and on the teach pendant, or press Enter for the next step. Space brings the guidance back at any time.</p>
+<div id="xr"></div>
+<p class="s">Concept prototype, December 2026. The interface and its prompts are recreated from a PhD study on robot guidance. The numbers are your own runs, not study data. The route changes with every run. On a flat screen the depth of the gripper is assisted; in a headset it moves freely.</p>
+</aside>
+<script type="module">
+const $=i=>document.getElementById(i);let THREE,RoomEnvironment,RoundedBoxGeometry;
+try{THREE=await import('three');({RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'));({RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js'))}catch(e){$('load').textContent='The 3D library could not load. Check the connection and reload the page.';throw e}
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('gip2.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gip2.'+k,JSON.stringify(v))}catch{}}};
+
+/* ---- Task and routes ---- */
+const A=V(-.38,.853,-.58),B=V(.38,.853,-.58),HOME=V(0,1.16,-.56),spline=l=>new THREE.CatmullRomCurve3(l);
+const ROUTES=[[[-.36,1.03,-.56],[-.16,1.22,-.51],[.05,1.07,-.54],[.26,1.17,-.62],[.37,1.0,-.6]],[[-.35,1.0,-.56],[-.2,1.1,-.6],[0,1.25,-.6],[.19,1.05,-.52],[.34,1.13,-.54]],[[-.38,1.1,-.6],[-.23,1.23,-.56],[-.04,1.09,-.5],[.15,1.22,-.56],[.33,1.0,-.6]]].map(r=>spline([A,...r.map(p=>V(...p)),B]));
+const toA=spline([HOME,V(-.2,1.15,-.56),V(-.36,1.02,-.57),A]),ptsA=toA.getSpacedPoints(120),ptsR=ROUTES.map(r=>r.getSpacedPoints(240));
+/* prompts as shown to participants; *...* marks a button label */
+const P={start:'Please press *Start Demonstration* to record the trajectory.',rec:'Record is on! You need to turn to the robotic arm area, to move the arm to A point first, then to use the pendant, to press *Gripper Closed* → press *Go to the position* to clamp the item at A point.',clamp:'The gripper is clamped the item! Move the robotic arm with the item to the B point. Then, you need to press *Gripper Open* → *Go to the position* on the pendant to release the item into B point.',placed:'Item is placed on B point successfully, now please go to the screen to press *Stop Demonstration* to save the track.',saving:'Saving...',done:n=>`Demonstration stopped! Trajectory saved successfully. This is demonstration number ${n}. You need to press *Start Demonstration* again to record the next trajectory.`};
+const STEPS={idle:'Start Demonstration',toA:0,grip:'Gripper Closed',grip2:'Go to the position',toB:0,release:'Gripper Open',release2:'Go to the position',save:'Stop Demonstration',saving:0};
+let step='idle',route=0,where=store.get('where','part'),how=store.get('how','text'),camMode=store.get('cam','worker'),runs=store.get('runs3',{}),t0=0,time=0,dev=[],trail=[],read=0,looking=false,open=true,demo=0,prompt=P.start,status='Ready';
+const T=HOME.clone(),goal=HOME.clone(),path=()=>step==='toA'||step==='idle'?ptsA:ptsR[route];
+
+/* ---- Renderer, light ---- */
+const view=$('view'),R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.xr.enabled=true;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,1,.04,20),room=new THREE.Group(),guide=new THREE.Group(),props=new THREE.Group(),rviz=new THREE.Group();scene.add(room,guide,props,rviz);let par0=scene;
+const WALL=new THREE.Color('#cfd4d6');scene.background=WALL;
+{const g=new THREE.PMREMGenerator(R);scene.environment=g.fromScene(new RoomEnvironment(),.03).texture;scene.environmentIntensity=.55}
+const sun=new THREE.DirectionalLight('#fff1dc',2.6);sun.position.set(-1.7,3,.6);sun.target.position.set(0,.8,-.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=6;Object.assign(sun.shadow.camera,{left:-1.8,right:1.8,top:1.6,bottom:-1.6,far:7});sun.shadow.bias=-.0004;sun.shadow.normalBias=.012;
+scene.add(sun,sun.target);const fill=new THREE.DirectionalLight('#cfe0ff',.5);fill.position.set(2,2,1.5);scene.add(fill);
+
+/* ---- Helpers ---- */
+const mat=(color,roughness=.6,metalness=0,o={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...o});
+const add=(g,m,p,par=par0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);if(p)o.position.copy(p);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;par.add(o);return o};
+const rb=(x,y,z,r=.008)=>new RoundedBoxGeometry(x,y,z,4,Math.min(r,x/2.01,y/2.01,z/2.01)),cyl=(r,h,r2=r,n=48)=>new THREE.CylinderGeometry(r,r2,h,n);
+function pic(pw,ph,f){const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');f&&f(x,pw,ph);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return{x,t,pw,ph}}
+const F=(w,s)=>`${w} ${s}px Inter,system-ui,sans-serif`,flat=(w,h,p,o={})=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:p.t,transparent:true,toneMapped:false,...o}));
+const noise=(x,w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*a})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
+
+/* ---- Room ---- */
+const ft=pic(1024,1024,(x,w,h)=>{x.fillStyle='#8f3b31';x.fillRect(0,0,w,h);noise(x,w,h,26000,.12)});ft.t.wrapS=ft.t.wrapT=THREE.RepeatWrapping;ft.t.repeat.set(5,4);
+add(new THREE.PlaneGeometry(10,8),new THREE.MeshStandardMaterial({map:ft.t,roughness:.42}),V(0,0,-.2),room,-Math.PI/2);
+const white=mat('#e4e6e4',.95),grey=mat('#9aa3a8',.5,.3),dark=mat('#23282e',.45,.1),black=mat('#15181b',.6),alu=mat('#c9ced1',.32,.75),steel=mat('#dfe2e4',.22,.9);
+add(new THREE.PlaneGeometry(10,4),white,V(0,2,-1.9),room);add(new THREE.PlaneGeometry(8,4),white,V(-3.2,2,0),room,0,Math.PI/2);add(new THREE.PlaneGeometry(8,4),white,V(3.4,2,0),room,0,-Math.PI/2);
+add(rb(10,.1,.03,.004),mat('#5f2a24',.6),V(0,.05,-1.88),room);
+/* floor safety tape */
+const tape=pic(1024,64,(x,w,h)=>{x.fillStyle='#e9b91c';x.fillRect(0,0,w,h);x.fillStyle='#1d1f21';for(let i=-1;i<18;i++){x.beginPath();x.moveTo(i*64,h);x.lineTo(i*64+32,h);x.lineTo(i*64+96,0);x.lineTo(i*64+64,0);x.fill()}});
+for(const[x,z,l,r]of[[0,.08,2.5,0],[-1.25,-.85,1.86,Math.PI/2],[1.25,-.85,1.86,Math.PI/2]]){const m=add(new THREE.PlaneGeometry(l,.07),new THREE.MeshStandardMaterial({map:tape.t,roughness:.6}),V(x,.003,z),room,-Math.PI/2,0,r);m.castShadow=false}
+/* window on the back wall */
+const sky=pic(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#a9cdec');g.addColorStop(1,'#eef4f6');x.fillStyle=g;x.fillRect(0,0,w,h)});
+{const w=flat(1.9,1,sky);w.position.set(-1.25,2.05,-1.89);room.add(w);for(const x of[-2.22,-1.57,-.93,-.28])add(rb(.05,1.06,.06),mat('#f4f5f4',.5),V(x,2.05,-1.87),room);for(const y of[1.53,2.57])add(rb(2,.05,.07),mat('#f4f5f4',.5),V(-1.25,y,-1.87),room)}
+/* tool board */
+const peg=pic(1024,640,(x,w,h)=>{x.fillStyle='#46525b';x.fillRect(0,0,w,h);x.fillStyle='#2f3940';for(let i=20;i<w;i+=32)for(let j=20;j<h;j+=32){x.beginPath();x.arc(i,j,4.5,0,7);x.fill()}});
+add(rb(1.15,.72,.025,.006),grey,V(-.62,1.2,-1.87),room);add(new THREE.PlaneGeometry(1.12,.69),new THREE.MeshStandardMaterial({map:peg.t,roughness:.7}),V(-.62,1.2,-1.856),room);
+const red=mat('#b3392c',.45),yel=mat('#e2ab1c',.45);
+for(let i=0;i<5;i++){const x=-1.06+i*.09;add(cyl(.013,.1),i%2?red:yel,V(x,1.4,-1.83),room);add(cyl(.005,.13-i*.012),steel,V(x,1.29+i*.006,-1.83),room)}
+for(let i=0;i<4;i++){const s=.05-i*.007,x=-.52+i*.12;add(new THREE.TorusGeometry(s*.5,s*.2,10,28,5),steel,V(x,1.42,-1.835),room,0,0,2.2);add(rb(s*.45,.2-i*.02,.01,.003),steel,V(x,1.29,-1.835),room)}
+add(rb(.24,.05,.05,.01),yel,V(-.86,1.02,-1.82),room);add(new THREE.TorusGeometry(.07,.014,12,40),black,V(-.35,1.03,-1.83),room);
+/* shelf with bins */
+for(const y of[1.02,1.3,1.58]){add(rb(1.25,.02,.28,.004),grey,V(.86,y,-1.75),room);for(let i=0;i<6;i++){const c=['#2c5f94','#2c5f94','#c08a2b','#6d7a83','#2c5f94','#a34134'][(i+Math.round(y*10))%6],g=new THREE.Group();g.position.set(.35+i*.2,y+.07,-1.73);room.add(g);const m=mat(c,.55);add(rb(.17,.1,.01,.003),m,V(0,-.01,.1),g,.18);add(rb(.17,.12,.01,.003),m,V(0,0,-.1),g);for(const s of[-.08,.08])add(rb(.01,.115,.2,.003),m,V(s,-.002,0),g);add(rb(.06,.03,.004,.001),mat('#f1efe8',.8),V(0,0,.107),g,.18)}}
+for(const x of[.24,1.48])add(rb(.03,.85,.03,.004),grey,V(x,1.28,-1.86),room);
+
+/* ---- Bench ---- */
+par0=props;
+const top=pic(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#cfd3d5');g.addColorStop(.5,'#dfe2e3');g.addColorStop(1,'#c6cbce');x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=.05;for(let i=0;i<900;i++){x.fillStyle=i%2?'#fff':'#000';x.fillRect(0,Math.random()*h,w,1)}x.globalAlpha=1;for(let i=16;i<w;i+=32)for(let j=16;j<h;j+=32){x.fillStyle='#8a9297';x.beginPath();x.arc(i,j,3.6,0,7);x.fill();x.fillStyle='#3c4348';x.beginPath();x.arc(i,j,2.4,0,7);x.fill()}});
+const bench=new THREE.Group();props.add(bench);add(rb(1.6,.045,.86,.006),alu,V(0,.7765,-.78),bench);add(new THREE.PlaneGeometry(1.58,.84),new THREE.MeshStandardMaterial({map:top.t,roughness:.38,metalness:.35}),V(0,.8,-.78),bench,-Math.PI/2);
+for(const x of[-.74,.74])for(const z of[-1.14,-.42]){add(rb(.06,.72,.06,.006),alu,V(x,.39,z),bench);add(cyl(.035,.03),black,V(x,.015,z),bench)}for(const z of[-1.14,-.42])add(rb(1.44,.05,.05,.005),alu,V(0,.3,z),bench);for(const x of[-.74,.74])add(rb(.05,.05,.68,.005),alu,V(x,.3,-.78),bench);
+add(rb(1.4,.015,.66,.004),grey,V(0,.332,-.78),bench);add(rb(.42,.3,.46,.012),mat('#dfe1df',.5),V(.42,.49,-.8),bench);add(rb(.34,.02,.005,.002),dark,V(.42,.56,-.567),bench);for(let i=0;i<5;i++)add(rb(.2,.006,.004,.001),dark,V(.42,.42+i*.018,-.568),bench);
+/* fixtures */
+const letter=l=>pic(128,128,x=>{x.fillStyle='#fff';x.font=F(700,104);x.textAlign='center';x.textBaseline='middle';x.fillText(l,64,70)});
+for(const[p,l]of[[A,'A'],[B,'B']]){add(rb(.15,.018,.2,.006),dark,V(p.x,.809,p.z+.025));add(rb(.09,.01,.09,.004),alu,V(p.x,.8225,p.z));for(const s of[-1,1]){add(rb(.012,.02,.05,.003),steel,V(p.x+s*.041,.834,p.z));for(const z of[-.06,.11])add(cyl(.006,.006,.006,6),steel,V(p.x+s*.06,.82,p.z+z))}const q=flat(.05,.05,letter(l));q.position.set(p.x,.8186,p.z+.088);q.rotation.x=-Math.PI/2;props.add(q)}
+/* part: machined block with a bore */
+let partM;const part=new THREE.Group();part.position.copy(A);scene.add(part);{partM=mat('#e8a417',.35,.25);add(rb(.05,.05,.05,.006),partM,V(),part);add(cyl(.017,.012),steel,V(0,.027,0),part);add(cyl(.01,.014),black,V(0,.0275,0),part);add(cyl(.012,.004),steel,V(0,0,.026),part,Math.PI/2)}
+/* obstacle that explains the arc: a small housing */
+add(rb(.17,.12,.12,.012),mat('#e9ebea',.4),V(0,.862,-.6));add(rb(.13,.07,.006,.003),dark,V(0,.866,-.539));for(let i=0;i<4;i++)add(cyl(.0045,.004),new THREE.MeshBasicMaterial({color:['#39c46b','#39c46b','#e8a417','#5b6670'][i]}),V(-.045+i*.03,.884,-.535),props,Math.PI/2);add(rb(.09,.018,.004,.002),grey,V(0,.852,-.535));
+/* teach pendant */
+const pend=new THREE.Group();pend.position.set(.1,.838,-.437);pend.rotation.x=.42;props.add(pend);
+add(rb(.25,.024,.17,.012),mat('#7fa9b0',.5),V(),pend);add(rb(.226,.008,.146,.006),mat('#22282d',.4),V(0,.01,0),pend);add(rb(.05,.05,.09,.01),mat('#22282d',.5),V(0,-.03,-.03),pend);add(cyl(.013,.012),mat('#e2c21c',.5),V(.1,.017,-.092),pend);add(cyl(.0155,.014,.013),mat('#c8201c',.35),V(.1,.03,-.092),pend);
+const ps=pic(1000,620),pscr=flat(.205,.127,ps,{transparent:false});pscr.position.y=.0145;pscr.rotation.x=-Math.PI/2;pend.add(pscr);
+const PB=[['Gripper Closed',40,150,440,190],['Gripper Open',520,150,440,190],['Go to the position',40,380,920,190]];
+/* loose screws */
+for(let i=0;i<7;i++){const x=-.62+(i*37%9)*.012,z=-.47+(i*53%7)*.014;add(cyl(.005,.006,.005,6),steel,V(x,.803,z));add(cyl(.0022,.022),steel,V(x+.012,.8025,z),props,0,0,Math.PI/2)}add(rb(.14,.012,.1,.006),mat('#2c5f94',.5),V(-.57,.806,-.52));
+
+/* ---- Side screen with a live digital twin ---- */
+const mon=new THREE.Group();mon.position.set(-1.2,1.27,-.28);mon.rotation.y=1.17;scene.add(mon);
+add(rb(.66,.4,.03,.01),black,V(0,0,-.018),mon);add(rb(.3,.2,.04,.01),dark,V(0,0,-.04),mon);add(cyl(.022,1.2),alu,V(0,-.62,-.08),mon);add(rb(.05,.05,.1,.008),dark,V(0,0,-.07),mon);add(cyl(.2,.025,.22),dark,V(0,-1.255,-.08),mon);
+const rt=new THREE.WebGLRenderTarget(960,1080,{samples:4}),twin=new THREE.PerspectiveCamera(38,960/1080,.1,8);rt.texture.colorSpace=THREE.NoColorSpace;twin.position.set(.62,1.5,.62);twin.lookAt(0,1.02,-.72);
+const ui=pic(960,1080),uiT=()=>new THREE.MeshBasicMaterial({map:ui.t,toneMapped:false,transparent:true}),rvT=()=>new THREE.MeshBasicMaterial({map:rt.texture,toneMapped:false,transparent:true});
+const screenPair=(g,h)=>{const w=h*960/1080,a=new THREE.Mesh(new THREE.PlaneGeometry(w,h),uiT()),b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),rvT());a.position.set(-w/2,0,.0006);b.position.set(w/2,0,.0006);g.add(a,b);return[a,b]};
+const [mA,mB]=screenPair(mon,.356);
+/* the same interface as a floating window */
+const win=new THREE.Group();scene.add(win);const wf=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const w=.688,h=.396,q=.014,p=new THREE.Shape();p.moveTo(-w/2+q,-h/2);p.lineTo(w/2-q,-h/2);p.quadraticCurveTo(w/2,-h/2,w/2,-h/2+q);p.lineTo(w/2,h/2-q);p.quadraticCurveTo(w/2,h/2,w/2-q,h/2);p.lineTo(-w/2+q,h/2);p.quadraticCurveTo(-w/2,h/2,-w/2,h/2-q);p.lineTo(-w/2,-h/2+q);p.quadraticCurveTo(-w/2,-h/2,-w/2+q,-h/2);return p})()),new THREE.MeshBasicMaterial({color:'#15191d',transparent:true,toneMapped:false}));win.add(wf);
+const [wA,wB]=screenPair(win,.372);for(const[i,m]of[wf,wA,wB].entries()){m.material.depthTest=false;m.material.depthWrite=false;m.renderOrder=20+i}
+const UB=[['Start Demonstration','#0b7a2a','#fff'],['Stop Demonstration','#c8201c','#fff'],['Reset Demonstration','#f0a01e','#17202a'],['Provide Metrics-Based Feedback','#1f3fd6','#fff'],['Provide ChatGPT-Based Feedback','#7a2391','#fff']].map((b,i)=>[...b,24,172+i*72,912,64]);
+/* RViz look: grid on a dark ground */
+{const g=new THREE.GridHelper(6,12,'#8d9093','#6b6e71');g.position.y=.8;rviz.add(g);rviz.visible=false}
+
+/* ---- Robot arm: own generic design, two-link inverse kinematics ---- */
+const BASE=V(0,.8,-1.03),SH=.19,L1=.42,L2=.38,WR=.235,shell=mat('#eceeed',.28,.05),cover=mat('#3f6f86',.35,.1),arm=new THREE.Group();scene.add(arm);
+add(cyl(.095,.022),alu,V(BASE.x,.811,BASE.z),arm);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(cyl(.007,.008,.007,6),black,V(BASE.x+.082*Math.cos(a),.825,BASE.z+.082*Math.sin(a)),arm)}add(cyl(.068,.1,.074),shell,V(BASE.x,.87,BASE.z),arm);
+const waist=new THREE.Group();waist.position.copy(BASE);arm.add(waist);add(cyl(.066,.025),cover,V(0,.128,0),waist);
+/* limbs are built along +Y with length 1 pieces placed each frame */
+const limb=(r1,r2,L)=>{const g=new THREE.Group();arm.add(g);const pr=[[r1*1.16,0],[r1*1.16,.05],[r1,.075],[r1*.94,L*.35],[r2,L-.075],[r2*1.16,L-.05],[r2*1.16,L]].map(p=>new THREE.Vector2(...p));add(new THREE.LatheGeometry(pr,48),shell,V(),g);for(const y of[.062,L-.062])add(new THREE.TorusGeometry((y<.1?r1:r2)*1.08,.0035,10,48),black,V(0,y,0),g,Math.PI/2);return g};
+const up=limb(.047,.042,L1),fore=limb(.039,.034,L2);
+const knuckle=(r,l)=>{const g=new THREE.Group();arm.add(g);add(cyl(r,l),shell,V(),g);for(const s of[-1,1]){add(cyl(r*.93,.014),cover,V(0,s*(l/2+.006),0),g);add(new THREE.TorusGeometry(r*.97,.004,10,48),black,V(0,s*l/2,0),g,Math.PI/2);add(cyl(r*.4,.004),shell,V(0,s*(l/2+.014),0),g)}return g};
+const k1=knuckle(.063,.17),k2=knuckle(.055,.19),k3=knuckle(.042,.13);
+const hand=new THREE.Group();arm.add(hand);add(cyl(.037,.09),shell,V(0,.18,0),hand);add(cyl(.0385,.014),cover,V(0,.14,0),hand);add(cyl(.036,.012),alu,V(0,.127,0),hand);add(rb(.1,.055,.056,.012),black,V(0,.092,0),hand);add(rb(.07,.03,.004,.002),grey,V(0,.095,.0285),hand);add(rb(.13,.016,.036,.004),alu,V(0,.06,0),hand);
+const led=new THREE.MeshBasicMaterial({color:'#39c46b'});add(new THREE.TorusGeometry(.0375,.0028,8,48),led,V(0,.15,0),hand,Math.PI/2).castShadow=false;
+const fing=[-1,1].map(s=>{const g=new THREE.Group();hand.add(g);add(rb(.014,.075,.026,.003),steel,V(s*.012,.022,0),g);add(rb(.006,.036,.024,.002),black,V(s*.003,.002,0),g);return g});
+/* handle ring to grab */
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.088,.0055,14,64),new THREE.MeshBasicMaterial({color:'#2fc46a',toneMapped:false}));halo.rotation.x=Math.PI/2;halo.position.y=.1;hand.add(halo);
+let hose;const hoseM=mat('#1b1e21',.5);const Y=V(0,1,0);let closed=0;
+function pose(){const S=V(BASE.x,BASE.y+SH,BASE.z),W=T.clone();W.y+=WR;const dx=W.x-S.x,dz=W.z-S.z,r=Math.hypot(dx,dz)||1e-4,h=W.y-S.y,d=Math.min(Math.hypot(r,h),L1+L2-.002),a=Math.atan2(h,r)+Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),ux=dx/r,uz=dz/r,E=V(S.x+ux*L1*Math.cos(a),S.y+L1*Math.sin(a),S.z+uz*L1*Math.cos(a)),n=V(-uz,0,ux);
+ waist.rotation.y=Math.atan2(ux,uz);const o1=n.clone().multiplyScalar(.075),o2=n.clone().multiplyScalar(-.03),put=(g,p,q,o)=>{g.position.copy(p).add(o);g.quaternion.setFromUnitVectors(Y,q.clone().sub(p).normalize())};
+ put(up,S,E,o1);put(fore,E,W,o2);for(const[k,p,o]of[[k1,S,.02],[k2,E,.025],[k3,W,-.01]]){k.position.copy(p).addScaledVector(n,o);k.quaternion.setFromUnitVectors(Y,n)}
+ hand.position.copy(T);hand.rotation.y=0;closed+=((['toB','release','release2'].includes(step)?1:0)-closed)*.18;fing.forEach((f,i)=>f.position.x=(i?1:-1)*(.05-.022*closed));
+ const u=V(0,1,0),back=V(-ux,0,-uz),c=new THREE.CatmullRomCurve3([V(BASE.x,.86,BASE.z).addScaledVector(back,.07),S.clone().addScaledVector(back,.1).add(o1),S.clone().lerp(E,.55).add(o1).addScaledVector(back,.075),E.clone().add(o1).addScaledVector(u,.095),E.clone().lerp(W,.5).add(o2).addScaledVector(u,.075),W.clone().addScaledVector(u,.07).add(o2),V(T.x,T.y+.13,T.z).addScaledVector(n,-.055)]);
+ const g=new THREE.TubeGeometry(c,54,.0075,8);if(hose){hose.geometry.dispose();hose.geometry=g}else hose=add(g,hoseM,V(),arm)}
+
+/* ---- Spatial guidance ---- */
+const HB='#1668ff',hol=(o,c=HB)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+const lane=c=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(c,220,.0042,10),new THREE.MeshBasicMaterial({color:HB,toneMapped:false})),new THREE.Mesh(new THREE.TubeGeometry(c,160,.026,20),hol(.13)));guide.add(g);return g},laneA=lane(toA),lanes=ROUTES.map(lane),haze=[laneA,...lanes].map(g=>g.children[1]);
+const ND=26,chev=new THREE.InstancedMesh(new THREE.ConeGeometry(.0125,.03,20),new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),ND);chev.frustumCulled=false;guide.add(chev);
+/* ghost of the gripper at the target */
+const ghost=new THREE.Group();guide.add(ghost);{const m=hol(.34);for(const[g,p]of[[rb(.1,.055,.056,.012),V(0,.092,0)],[rb(.13,.016,.036,.004),V(0,.06,0)],[cyl(.037,.09),V(0,.18,0)],[rb(.014,.075,.026,.003),V(-.05,.022,0)],[rb(.014,.075,.026,.003),V(.05,.022,0)]]){const q=new THREE.Mesh(g,m);q.position.copy(p);ghost.add(q)}const r=new THREE.Mesh(new THREE.RingGeometry(.07,.078,64),hol(.95));r.rotation.x=-Math.PI/2;r.position.y=-.028;ghost.add(r);ghost.ring=r}
+const N=1500,M=new THREE.Matrix4(),dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.0055,10,8),new THREE.MeshBasicMaterial({toneMapped:false}),N);dots.count=0;dots.frustumCulled=false;guide.add(dots);const GOOD=new THREE.Color('#1fb257'),BAD=new THREE.Color('#e5391f');dots.setColorAt(0,GOOD);
+const tie=new THREE.Mesh(cyl(.0025,1,.0025,8),new THREE.MeshBasicMaterial({color:'#e5391f',toneMapped:false}));guide.add(tie);
+const between=(m,p,q)=>{const d=q.clone().sub(p),l=d.length()||1e-4;m.position.copy(p).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(Y,d.divideScalar(l))};
+const near=(p,list,xy)=>{let b=1e9,q=list[0],k=0;list.forEach((s,i)=>{const d=(p.x-s.x)**2+(p.y-s.y)**2+(xy?0:(p.z-s.z)**2);if(d<b){b=d;q=s;k=i}});return[Math.sqrt(b),q,k]};
+
+/* ---- Interface drawing ---- */
+const says=()=>how!=='text',shows=()=>how!=='speech',synth=self.speechSynthesis;$('nospeech').hidden=!!synth;
+function speak(){if(!says()||!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(prompt.replace(/\*/g,'').replace(/→/g,', '));u.lang='en-GB';u.rate=.95;synth.speak(u)}
+/* centred text with *bold* labels */
+function para(x,t,cx,cy,w,size,lh){const words=[];let bold=false;for(const k of t.split('*')){for(const q of k.split(' '))if(q)words.push([q,bold]);bold=!bold}
+ const W=([q,b])=>{x.font=F(b?800:500,size);return x.measureText(q).width},sp=size*.27,lines=[[]];let c=0;for(const q of words){const n=W(q);if(c+n>w&&c){lines.push([]);c=0}lines.at(-1).push(q);c+=n+sp}
+ x.textAlign='left';x.textBaseline='middle';lines.forEach((l,i)=>{let u=cx-(l.reduce((a,q)=>a+W(q)+sp,0)-sp)/2;const y=cy+(i-(lines.length-1)/2)*lh;for(const q of l){const n=W(q);x.fillText(q[0],u,y);u+=n+sp}})}
+function drawUI(){const{x,t}=ui;x.fillStyle='#e4e6e7';x.fillRect(0,0,960,1080);const bx=(a,b,w,h,c,e)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,6);x.fill();if(e){x.strokeStyle=e;x.lineWidth=2;x.stroke()}},tx=(s,a,b,c,f,al='center')=>{x.fillStyle=c;x.font=f;x.textAlign=al;x.textBaseline='middle';x.fillText(s,a,b)};
+ bx(24,22,912,60,'#fff','#a9afb4');tx('S01',44,54,'#17202a',F(500,32),'left');bx(24,94,452,64,'#c3d6f5','#5f7fb8');tx('Stacking',250,128,'#17202a',F(700,32));bx(484,94,452,64,'#f4f5f5','#a9afb4');tx('Insertion',710,128,'#5a646c',F(500,32));
+ const live={0:step==='idle',1:step==='save',2:step!=='idle'&&step!=='saving',3:step==='idle'&&demo>0};UB.forEach(([l,c,k,a,b,w,h],i)=>{x.globalAlpha=live[i]?1:.42;bx(a,b,w,h,c);x.globalAlpha=1;tx(l,480,b+h/2+2,live[i]?k:i===2?'#3c444b':'#ffffff',F(700,33))});
+ tx('Guidance',480,566,'#17202a',F(800,40));bx(24,600,912,400,'#fff','#c4c9cd');if(shows()){x.fillStyle='#17202a';para(x,prompt,480,802,860,43,56)}tx('Status: '+status,480,1040,'#3c464e',F(500,30));t.needsUpdate=true;
+ {const{x,t}=ps;x.fillStyle='#e9ecee';x.fillRect(0,0,1000,620);x.fillStyle='#4d6f78';x.fillRect(0,0,1000,104);x.fillStyle='#fff';x.font=F(700,50);x.textAlign='left';x.textBaseline='middle';x.fillText('Gripper',40,56);const sel=step==='grip2'?0:step==='release2'?1:-1;PB.forEach(([l,a,b,w,h],i)=>{const on=i===sel,go=i===2&&sel>=0;x.fillStyle=on?'#1457d9':go?'#0b7a2a':'#fff';x.strokeStyle='#8b979e';x.lineWidth=4;x.beginPath();x.roundRect(a,b,w,h,18);x.fill();x.stroke();x.fillStyle=on||go?'#fff':'#17202a';x.font=F(700,i===2?60:50);x.textAlign='center';x.fillText(l,a+w/2,b+h/2+4)});t.needsUpdate=true}}
+const seen=()=>where==='part'?open:looking;
+function sync(){const b=STEPS[step],mv=step==='toA'||step==='toB',A1=$('act');A1.textContent=b||(step==='saving'?'Saving':open&&where==='part'?'Start moving':step==='toA'?'Move to A':'Move to B');A1.disabled=!b&&!(mv&&open&&where==='part');A1.dataset.c=step==='idle'?'green':step==='save'?'red':'';
+ led.color.set(step==='saving'||step==='save'?'#ffb01f':'#39c46b');laneA.visible=step==='toA'||step==='idle';lanes.forEach((l,i)=>l.visible=!laneA.visible&&i===route);ghost.visible=step!=='save'&&step!=='saving';ghost.position.copy(laneA.visible||step==='grip'||step==='grip2'?A:B);
+ const L=$('look');L.hidden=where==='screen'&&camMode!=='worker';L.setAttribute('aria-pressed',seen());L.textContent=where==='part'?(open?'Hide guidance':'Show guidance'):looking?'Look at the robot':'Look at the screen';if(L.hidden)looking=false;drawUI()}
+/* say = a new prompt; the window opens again whenever there is something new to read or press */
+function go(s,p,st){step=s;if(st)status=st;if(p){prompt=p;speak();$('live').textContent=shows()?p.replace(/\*/g,''):''}open=true;sync()}
+function see(v){if(where==='part')open=v;else looking=v;sync()}
+function clear(){dev=[];trail=[];dots.count=0;read=0}
+function act(){if(step==='toA'||step==='toB'){if(open&&where==='part')see(false)}
+ else if(step==='idle'){clear();part.position.copy(A);t0=performance.now();go('toA',P.rec,'Recording')}
+ else if(step==='grip')go('grip2');else if(step==='grip2')go('toB',P.clamp);else if(step==='release')go('release2');
+ else if(step==='release2'){part.position.copy(B);go('save',P.placed)}
+ else if(step==='save'){time=(performance.now()-t0)/1000;runs[where]={how,time,dev:100*dev.reduce((a,b)=>a+b,0)/Math.max(dev.length,1),read};store.set('runs3',runs);go('saving',P.saving,'Processing... Please wait.');setTimeout(()=>{if(step!=='saving')return;demo++;list();reset(true,P.done(demo))},1100)}}
+function reset(next,p){if(next)route=(route+1)%ROUTES.length;clear();goal.copy(HOME);part.position.copy(A);looking=false;go('idle',p||P.start,p?'Demonstration stopped.':'Ready')}
+function uiPress(i){if(i===0&&step==='idle'||i===1&&step==='save')act();else if(i===2&&step!=='idle'&&step!=='saving')reset(false);else if(i===3&&step==='idle'&&demo){const l=runs[where];if(l){prompt=`Your last run took ${l.time.toFixed(1)} seconds. On average you were ${l.dev.toFixed(1)} cm from the target trajectory.`;speak();sync()}}}
+function padPress(i){if(i===0&&step==='grip'||i===1&&step==='release'||i===2&&(step==='grip2'||step==='release2'))act()}
+const inBox=(L,u,w,h)=>L.findIndex(b=>{const o=b.length-4,px=u.x*w,py=(1-u.y)*h;return px>=b[o]&&px<=b[o]+b[o+2]&&py>=b[o+1]&&py<=b[o+1]+b[o+3]});
+function list(){const p=runs.part,s=runs.screen,row=(l,k,f)=>{const m=Math.max(p?.[k]??0,s?.[k]??0,.001);return`<div class="met"><h3>${l}</h3>`+[['In front',p],['Side screen',s]].map(([n,r])=>{const v=r?.[k];return`<div><span>${n}</span><span><i style="width:${v==null?0:Math.max(2,v/m*100)}%"></i></span><span>${v==null?'no run':f(+v)}</span></div>`}).join('')+'</div>'};
+ $('runs').innerHTML=p||s?row('Time','time',v=>v.toFixed(1)+' s')+row('Average distance from the path','dev',v=>v.toFixed(1)+' cm')+row('Time with the guidance in view','read',v=>v.toFixed(1)+' s')+'<button class="plain" id="wipe">Clear runs</button>':'<p class="s">Do one run with the interface in front of you and one with the side screen. The comparison appears here.</p>';const w=$('wipe');if(w)w.onclick=()=>{runs={};store.set('runs3',runs);list()}}
+for(const[k,get,set]of[['where',()=>where,v=>where=v],['how',()=>how,v=>how=v],['cam',()=>camMode,v=>camMode=v]]){const f=$(k);f.querySelectorAll('input').forEach(i=>i.checked=i.value===get());f.onchange=e=>{set(e.target.value);store.set(k,e.target.value);synth?.cancel();reset(false)}}
+$('act').onclick=()=>{act();$('c').focus({preventScroll:true})};$('look').onclick=()=>{see(!seen());$('c').focus({preventScroll:true})};
+
+/* ---- Camera ---- */
+const eye=V(0,1.52,.3),aim=V(0,1.0,-.62),wantE=V(),wantA=V(),monP=V(-1.2,1.27,-.28);let yaw=0,fov=46,first=true;
+function wish(){if(camMode==='over'){const a=.62+yaw,d=cam.aspect<1?2.9:2.25;wantA.set(-.3,.98,-.62);wantE.set(wantA.x+Math.sin(a)*d*.86,1.75,wantA.z+Math.cos(a)*d*.86);fov=46}else{wantE.set(0,1.5,.3);if(looking){wantA.copy(monP);fov=cam.aspect<1?52:34}else{wantA.set(Math.sin(yaw)*.95,1.03,.3-Math.cos(yaw)*.95);fov=Math.max(47,2*Math.atan(.56/cam.aspect)*180/Math.PI)}}}
+function fit(){if(R.xr.isPresenting)return;const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;first=true}
+const ro=new ResizeObserver(fit);ro.observe(view);
+
+/* ---- Moving the gripper ---- */
+const moves=()=>step==='toA'||step==='toB',ray=new THREE.Raycaster(),m2=new THREE.Vector2();let drag=null,J=[1,0,0,1];
+const limit=p=>{p.x=clamp(p.x,-.5,.5);p.y=clamp(p.y,.853,1.34);p.z=clamp(p.z,-.74,-.44);return p},assist=p=>{p.z=near(p,path(),true)[1].z;return limit(p)};
+const screen=p=>{const q=p.clone().project(cam),r=$('c').getBoundingClientRect();return{x:r.left+(q.x+1)/2*r.width,y:r.top+(1-q.y)/2*r.height}};
+/* pixels per metre along world x and y, kept from the last look at the robot */
+function gauge(){if(looking)return;const o=screen(T),x=screen(V(T.x+.05,T.y,T.z)),y=screen(V(T.x,T.y+.05,T.z)),n=[(x.x-o.x)/.05,(y.x-o.x)/.05,(x.y-o.y)/.05,(y.y-o.y)/.05];if(Math.abs(n[0]*n[3]-n[1]*n[2])>100)J=n}
+$('c').onpointerdown=e=>{const r=$('c').getBoundingClientRect();m2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(m2,cam);const uiHit=where==='part'?open&&ray.intersectObject(wA)[0]:ray.intersectObject(mA)[0];if(uiHit){const i=inBox(UB,uiHit.uv,960,1080);if(i>=0)return uiPress(i)}else{const h=ray.intersectObject(pscr)[0],i=h?inBox(PB,h.uv,1000,620):-1;if(i>=0)return padPress(i)}
+ const over=where==='part'&&open;const s=screen(T),u=screen(V(T.x,T.y+.14,T.z)),d=Math.min(Math.hypot(e.clientX-s.x,e.clientY-s.y),Math.hypot(e.clientX-u.x,e.clientY-u.y));$('c').setPointerCapture(e.pointerId);if(moves()&&over)see(false);drag=moves()&&(d<90||looking||over)?{x:e.clientX,y:e.clientY,g:goal.clone()}:{look:e.clientX,yaw};$('c').style.cursor='grabbing'};
+$('c').onpointermove=e=>{if(!drag)return;if('look'in drag){if(!looking)yaw=clamp(drag.yaw+(drag.look-e.clientX)*(camMode==='over'?.005:-.002)*(camMode==='over'?1:-1),-.7,.7);return}if(!moves())return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,[a,b,c,d]=J,q=a*d-b*c;drag.x=e.clientX;drag.y=e.clientY;drag.g.x+=(d*dx-b*dy)/q;drag.g.y+=(a*dy-c*dx)/q;goal.copy(assist(drag.g.clone()))};
+$('c').onpointerup=$('c').onpointercancel=()=>{drag=null;$('c').style.cursor='grab'};
+addEventListener('keydown',e=>{if(e.target.closest?.('button,input'))return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k&&e.target===$('c')){e.preventDefault();if(moves()){if(open&&where==='part')see(false);goal.x+=k[0]*.015;goal.y+=k[1]*.015;assist(goal)}}else if(e.key==='Enter'){e.preventDefault();act()}else if(e.key===' '){e.preventDefault();if(!$('look').hidden&&!e.repeat)see(!seen())}});
+
+/* ---- Headset ---- */
+const ctl=[0,1].map(i=>{const c=R.xr.getController(i),b=new THREE.Mesh(new THREE.SphereGeometry(.013,20,16),new THREE.MeshBasicMaterial({color:'#17202a'}));c.add(b);scene.add(c);c.b=b;
+ c.addEventListener('selectstart',()=>{const p=c.getWorldPosition(V());if(moves()&&Math.min(p.distanceTo(T),p.distanceTo(V(T.x,T.y+.12,T.z)))<.16){c.hold=T.clone().sub(p);if(open&&where==='part')see(false)}});c.addEventListener('selectend',()=>c.hold=null);c.addEventListener('squeezestart',act);return c});
+let touching=false;
+function headset(){let t=false;for(const c of ctl){const p=c.getWorldPosition(V());if(c.hold){if(moves())goal.copy(limit(p.clone().add(c.hold)));else c.hold=null}c.b.material.color.set(c.hold?'#2fc46a':'#17202a');for(const[m,L,w,h,f]of[[where==='part'?wA:mA,UB,960,1080,uiPress],[pscr,PB,1000,620,padPress]]){if(m===wA&&!open)continue;const q=m.worldToLocal(p.clone()),g=m.geometry.parameters;if(Math.abs(q.z)<.02){const i=inBox(L,{x:q.x/g.width+.5,y:q.y/g.height+.5},w,h);if(i>=0){t=true;if(!touching)f(i)}}}}touching=t;
+ const h=R.xr.getCamera(),d=h.getWorldDirection(V()),to=monP.clone().sub(h.getWorldPosition(V())).normalize(),v=where==='screen'&&d.angleTo(to)<.45;if(v!==looking){looking=v;sync()}}
+async function xr(){const o=[];for(const[m,l]of[['immersive-ar','Enter mixed reality'],['immersive-vr','Enter VR']])try{if(await navigator.xr?.isSessionSupported(m))o.push([m,l])}catch{}
+ $('xr').innerHTML=o.length?o.map(([m,l])=>`<button class="plain" data-m="${m}">${l}</button>`).join('')+'<p class="s">Hold the trigger near the green ring to move the arm. Touch the buttons on the interface and the pendant, or squeeze the grip for the next step.</p>':'<p class="s">No headset was found in this browser.</p>';
+ $('xr').querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{const s=await navigator.xr.requestSession(b.dataset.m,{optionalFeatures:['local-floor','hand-tracking']}),ar=b.dataset.m==='immersive-ar';room.visible=!ar;scene.background=ar?null:WALL;s.addEventListener('end',()=>{room.visible=true;scene.background=WALL;fit()});await R.xr.setSession(s)}catch(e){const p=document.createElement('p');p.className='s';p.textContent='The headset session could not start: '+e.message;$('xr').append(p)}})}
+
+/* ---- Loop ---- */
+const last=V(9,9,9),INK=new THREE.Color('#303234'),WQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.33,0,0)),q0=new THREE.Quaternion(),one=V(1,1,1);let prev=performance.now(),tick=0,flow=0,fade=1;
+function frame(){const n=performance.now(),dt=Math.min((n-prev)/1000,.05);prev=n;tick++;const vr=R.xr.isPresenting;if(vr)headset();
+ if(!vr){wish();const k=first||calm?1:1-Math.exp(-dt*9);eye.lerp(wantE,k);aim.lerp(wantA,k);cam.fov+=(fov-cam.fov)*k;first=false;cam.position.copy(eye);cam.lookAt(aim);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+ T.lerp(goal,1-Math.exp(-dt*16));if(seen()&&step!=='idle'&&step!=='saving')read+=(n-(frame.p||n))/1000;frame.p=n;
+ if(step==='toA'&&T.distanceTo(A)<.028){goal.copy(A);drag=null;go('grip')}
+ if(step==='toB'){const[d,p]=near(T,path());tie.visible=d>.018;if(tie.visible)between(tie,T,p);
+  if(T.distanceTo(last)>.004){last.copy(T);dev.push(d);trail.push(1);if(dots.count<N){dots.setColorAt(dots.count,d>.018?BAD:GOOD);dots.setMatrixAt(dots.count++,M.makeTranslation(T.x,T.y,T.z));dots.instanceMatrix.needsUpdate=true;dots.instanceColor.needsUpdate=true}}
+  if(trail.length>40&&T.distanceTo(B)<.028){goal.copy(B);drag=null;go('release')}}else tie.visible=false;
+ if(['toB','release','release2'].includes(step))part.position.copy(T);pose();gauge();halo.visible=moves();
+ if(!calm)flow=(flow+dt*.05)%(1/ND);const c=step==='toA'||step==='idle'?toA:ROUTES[route],cn=c===toA?13:ND;chev.count=['toA','toB','idle'].includes(step)?cn:0;for(let i=0;i<chev.count;i++){const u=Math.min((i/cn+flow*ND/cn)%1,.999);q0.setFromUnitVectors(Y,c.getTangentAt(u));chev.setMatrixAt(i,M.compose(c.getPointAt(u),q0,one))}chev.instanceMatrix.needsUpdate=true;if(!calm)ghost.ring.scale.setScalar(1+.12*Math.sin(n/320));
+ const onPart=where==='part';
+ /* window: in front of the worker, fades out when work starts */
+ const k=calm?1:1-Math.exp(-dt*11),wo=onPart&&open?1:0;fade+=(wo-fade)*k;win.visible=fade>.02;if(win.visible){const tall=cam.aspect<1&&!vr;wB.visible=wf.visible=!tall;wA.position.x=tall?0:-.372*960/1080/2;const z=tall?1.75:1;win.scale.setScalar(z*(.94+.06*fade));win.position.set(0,1.262+(1-fade)*.03,-.41);win.quaternion.copy(vr?WQ:cam.quaternion);wA.material.opacity=wB.material.opacity=fade;wf.material.opacity=fade*.96}
+ if((onPart?win.visible:true)&&tick%2===0||tick<3){const keep=[guide.visible,room.visible,mon.visible,win.visible,props.visible,scene.background,R.xr.enabled,laneA.visible,lanes[route].visible,ghost.visible,chev.visible,tie.visible,halo.visible,scene.environmentIntensity];guide.visible=rviz.visible=laneA.visible=lanes[route].visible=true;haze.forEach(m=>m.visible=false);room.visible=mon.visible=win.visible=props.visible=ghost.visible=chev.visible=tie.visible=halo.visible=false;scene.background=INK;shell.color.set('#7d8184');cover.color.set('#63aee0');partM.color.set('#18a01c');
+  R.xr.enabled=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(rt);R.render(scene,twin);R.setRenderTarget(null);R.shadowMap.autoUpdate=true;
+  [guide.visible,room.visible,mon.visible,win.visible,props.visible,scene.background,R.xr.enabled,laneA.visible,lanes[route].visible,ghost.visible,chev.visible,tie.visible,halo.visible,scene.environmentIntensity]=keep;haze.forEach(m=>m.visible=true);rviz.visible=false;shell.color.set('#eceeed');cover.color.set('#3f6f86');partM.color.set('#e8a417')}
+ for(const m of[mA,mB])m.material.color.set(onPart?'#0b0d0f':'#fff');guide.visible=onPart;R.render(scene,cam)}
+self.demo={T,ptsA,ptsR,screen,get step(){return step},get route(){return route},get open(){return open}};
+fit();list();sync();xr();R.setAnimationLoop(frame);$('load').remove();
+</script></body></html>

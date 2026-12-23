@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Alba prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* COLOURS: change these. --main = buttons, cards, bars. --k = text and lines. --sig = mark for the therapist */
+:root{color-scheme:light;--main:#789C89;--k:#35443D;--g:#5C6B63;--l:#E2E9E3;--f:#EFF3EF;--sig:#A65342;--paper:#F6F7F3;--sage-soft:#E6EFE8;--sage-deep:#466A57}
+html{font-size:16px}html.big{font-size:18.5px}*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:#fff;color:var(--k);font:1.125rem/1.4 "Albert Sans",system-ui,sans-serif}
+#app{height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;background:#fff}
+main{flex:1;overflow-y:auto;padding:22px 20px 24px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+h1{font-size:2.1rem;line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0}h1:focus{outline:0}h2{font-size:1.25rem;margin:28px 0 8px;font-weight:700}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.inv :focus-visible{outline-color:#fff}
+.g{color:var(--g)}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.aa{border:2px solid var(--k);border-radius:24px;min-width:52px;height:46px;font-weight:700;text-align:center;flex:none}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:29px;font-weight:700;font-size:1.2rem;background:var(--main);color:#fff;text-align:center;padding:8px 18px}
+.b.o{background:none;color:inherit;border:2px solid currentColor}.b.w{background:#fff;color:var(--k)}.b:disabled{opacity:.35}
+.inv{background:var(--main);color:#fff}.card{border-radius:26px;padding:20px;border:2px solid var(--k)}.card.inv{border-color:var(--main)}.card .big{font-size:3.6rem;font-weight:800;line-height:1;letter-spacing:-.04em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pair .b{font-size:1.05rem;min-height:52px;padding:6px 8px}
+.row{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--l);padding:14px 0;width:100%}.row b{display:block;font-size:1.15rem}.row>.ok:last-child{margin-left:auto}
+.tm{width:3.6rem;flex:none;font-variant-numeric:tabular-nums}.ok{width:30px;height:30px;border-radius:50%;background:var(--main);flex:none;display:grid;place-items:center}.ok svg{width:16px}.no{background:none;border:2px solid #8a8a8a}
+.seg{display:flex;gap:5px;margin:10px 0 0}.seg i{flex:1;height:12px;border-radius:6px;background:var(--l)}.seg i.on{background:var(--main)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--l);padding:6px 6px 12px}nav button{display:grid;justify-items:center;gap:3px;padding:8px 0;font-size:.95rem;font-weight:500;color:var(--g);border-radius:12px}nav button[aria-current]{color:var(--k);font-weight:800}nav svg{width:27px;height:27px}
+.ch{display:block;width:100%}.ch g{transition:transform 1.4s ease-in-out}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:20px}.bars button{display:grid;gap:8px;justify-items:center;font-weight:600}.bars span{display:flex;align-items:flex-end;height:180px;width:100%;background:var(--f);border-radius:10px;overflow:hidden}.bars i{display:block;width:100%;background:#a3a3a3;border-radius:10px}.bars [aria-pressed=true] i{background:var(--main)}
+.bars [aria-pressed=true]{font-weight:800}
+.tog{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--k);border-radius:26px;overflow:hidden}.tog button{min-height:46px;text-align:center;font-weight:700}.tog [aria-pressed=true]{background:var(--main);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:20px}.cal i{aspect-ratio:1;border-radius:10px;border:2px solid var(--l);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:1rem}.cal i.y{background:var(--main);color:#fff;border-color:var(--k)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:2px solid var(--k);border-radius:25px;min-height:48px;padding:0 17px;font-weight:600}.chips [aria-pressed=true]{background:var(--main);color:#fff}
+textarea{width:100%;font:inherit;border:2px solid var(--k);border-radius:16px;padding:12px;min-height:84px;resize:none;background:#fff;color:var(--k)}
+.tell{display:flex;gap:14px;align-items:center;width:100%;border:2px solid var(--k);border-radius:18px;padding:14px;margin:18px 0}.sw{width:54px;height:32px;border-radius:16px;border:2px solid var(--k);flex:none;padding:3px;margin-left:auto}.sw::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--main);transition:transform .2s}.tell[aria-pressed=true] .sw{background:var(--main)}.tell[aria-pressed=true] .sw::after{background:#fff;transform:translateX(22px)}
+.urg{color:var(--sig);font-weight:700}.urg::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sig);margin-right:7px}
+.full{display:flex;flex-direction:column;min-height:100%}.full .end{margin-top:auto;padding-top:18px;display:grid;gap:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#app{--cb:var(--paper)}.card{--cb:#fff}.card.inv{--cb:#F4F8F4}
+/* Alba refresh — Sage Green / Rehabilitation Companion */
+html,body{background:var(--paper);color:var(--k)}
+body{font-size:1.0625rem;line-height:1.48}
+#app{background:linear-gradient(170deg,#DCEBE1 0,#F6F7F3 48%,#FBEADF 100%)}
+main{padding:24px 20px 26px}
+h1{font-size:1.95rem;line-height:1.12;letter-spacing:-.035em;font-weight:700}
+h2{font-size:1.16rem;line-height:1.25;margin:26px 0 10px;font-weight:700;letter-spacing:-.012em}
+.g{color:var(--g)}
+.hd{align-items:center;margin-bottom:20px}
+.aa{border:1px solid #D5DED6;border-radius:16px;background:#fff;color:var(--k);min-width:48px;height:44px;font-weight:700}
+.b{background:var(--sage-deep);color:#fff;border:1px solid var(--sage-deep);border-radius:16px;min-height:54px;font-size:1.06rem;font-weight:650;letter-spacing:0;padding:10px 18px;box-shadow:0 2px 5px rgba(53,68,61,.08)}
+.b:active{transform:translateY(1px)}
+.b.o{background:#fff;color:var(--sage-deep);border:1px solid #B9CBBE;box-shadow:none}
+.b.w{background:var(--sage-deep);color:#fff}
+.b:disabled{opacity:.45}
+.inv{background:var(--sage-soft);color:var(--k)}
+.card{background:#fff;border:1px solid var(--l);border-radius:22px;padding:20px;box-shadow:0 5px 18px rgba(53,68,61,.045)}
+.card.inv{background:linear-gradient(135deg,#fff,#EDF4EE);border:1px solid #D5E4D8;box-shadow:0 8px 24px rgba(53,68,61,.07)}
+.card .big{font-size:3.05rem;font-weight:700;letter-spacing:-.055em;color:var(--sage-deep)}
+.pair{gap:9px;margin-top:10px}
+.pair .b{font-size:.98rem;min-height:48px;padding:7px 8px}
+.row{border-bottom:1px solid var(--l);padding:15px 2px;gap:12px}
+.row b{font-size:1.04rem;font-weight:650}
+.tm{font-size:.98rem;color:var(--g);width:3.45rem}
+.ok{width:28px;height:28px;background:var(--main)}
+.no{background:#fff;border:1.5px solid #C5D0C7}
+.seg{gap:6px;margin-top:12px}
+.seg i{height:9px;border-radius:8px;background:#E2E9E3}
+.seg i.on{background:var(--main)}
+nav{background:rgba(255,255,255,.96);border-top:1px solid var(--l);padding:7px 8px max(12px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(53,68,61,.035)}
+nav button{font-size:.9rem;font-weight:550;color:var(--g);gap:4px;padding:7px 0}
+nav button[aria-current]{color:var(--sage-deep);font-weight:700;background:#F0F5F0}
+nav svg{width:24px;height:24px}
+.bars{gap:7px;margin-top:18px}
+.bars button{font-size:.92rem;color:var(--g);gap:8px}
+.bars span{height:150px;background:#EDF1ED;border-radius:12px}
+.bars i{background:#B8CDBD;border-radius:10px}
+.bars [aria-pressed=true] i{background:var(--main)}
+.bars [aria-pressed=true]{color:var(--sage-deep);font-weight:700}
+.tog{border:1px solid #D7E1D8;border-radius:15px;background:#fff;padding:4px;gap:4px}
+.tog button{min-height:42px;border-radius:11px;font-size:.98rem;font-weight:650}
+.tog [aria-pressed=true]{background:var(--sage-soft);color:var(--sage-deep)}
+.cal{gap:7px;margin-top:18px}
+.cal i{border:1px solid var(--l);border-radius:10px;background:#fff;color:var(--g);font-weight:600}
+.cal i.y{background:var(--sage-soft);color:var(--sage-deep);border:1px solid #D5E4D8}
+.chips{gap:8px}
+.chips button{border:1px solid #C8D5CA;border-radius:14px;min-height:44px;padding:8px 14px;background:#fff;color:var(--k);font-weight:600;font-size:.98rem}
+.chips [aria-pressed=true]{background:var(--sage-soft);border-color:#9BB8A3;color:var(--sage-deep)}
+textarea{border:1px solid #C8D5CA;border-radius:14px;padding:13px;background:#fff;color:var(--k);font-size:1rem;min-height:100px}
+textarea:focus{outline:3px solid #C9DDCE;outline-offset:2px;border-color:var(--main)}
+.tell{border:1px solid var(--l);border-radius:16px;background:#fff;padding:14px;margin:18px 0}
+.tell b{font-size:1rem;font-weight:650}
+.sw{border:1px solid #B9CBBE;background:#F2F5F2}
+.sw::after{background:#91A99A}
+.tell[aria-pressed=true] .sw{background:var(--main);border-color:var(--main)}
+.urg{color:var(--sig)}
+.full .end{gap:10px;padding-top:20px}
+:focus-visible{outline:3px solid #9DBDA6;outline-offset:3px;border-radius:8px}
+.inv :focus-visible{outline-color:#527663}
+@media (max-width:360px){main{padding-left:16px;padding-right:16px}.card{padding:17px}.card .big{font-size:2.7rem}.chips button{padding-left:11px;padding-right:11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><div id="app"></div>
+<script>{
+const EX={recline:{n:'Recline chair',p:[0,-42,0,-34],s:'Lower the backrest and let the leg rest come up. Keep your head supported.'},
+lean:{n:'Lean forward',p:[0,0,58,0],s:'Rest your forearms on your knees. Keep your back straight.'},
+tilt:{n:'Tilt back',p:[-28,0,0,0],s:'Tilt the whole seat backwards. Let the chair carry your weight.'}};
+const chair=(p,inv,w)=>{const a='var(--k)',c='#93AC9C',r=(d,x,y)=>`style="transform:rotate(${d}deg);transform-origin:${x}px ${y}px"`;
+return `<svg class="ch" viewBox="0 0 240 200" ${w?`style="width:${w}px;flex:none"`:''} aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 191H220" stroke="${c}" stroke-width="3"/><path d="M84 160h62l-6-22H92z" fill="${c}"/><circle cx="92" cy="165" r="24" fill="${'var(--cb)'}" stroke="${c}" stroke-width="8"/><circle cx="146" cy="175" r="14" fill="${'var(--cb)'}" stroke="${c}" stroke-width="7"/>
+<g data-j="0" ${r(p[0],112,128)}><path d="M88 128h62" stroke="${c}" stroke-width="9"/>
+<g data-j="3" ${r(p[3],148,112)}><path d="M150 128l12 42h16" stroke="${c}" stroke-width="7"/><path d="M148 110l12 48h13" stroke="${a}" stroke-width="13"/></g>
+<g data-j="1" ${r(p[1],90,120)}><path d="M84 126L76 46" stroke="${c}" stroke-width="9"/><path d="M74 38v-14" stroke="${c}" stroke-width="13"/>
+<g data-j="2" ${r(p[2],96,110)}><path d="M97 108L93 62" stroke="${a}" stroke-width="22"/><circle cx="96" cy="28" r="15" fill="${a}"/><path d="M96 64l14 28 22 2" stroke="${'var(--cb)'}" stroke-width="15"/><path d="M96 64l14 28 22 2" stroke="${a}" stroke-width="9"/></g></g>
+<path d="M98 110h50" stroke="${a}" stroke-width="16"/></g></svg>`};
+const I={today:'<path d="M4 12 14 4l10 8v12H4z"/>',progress:'<path d="M5 24V14M14 24V5M23 24v-7"/>',plan:'<path d="M6 4h16v20H6zM10 10h8M10 15h8"/>',journal:'<path d="M5 23l1-5L19 5l4 4L10 22z"/>'};
+const ico=k=>`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${I[k]}</svg>`;
+const tick='<span class="ok"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></span>';
+const WK=[['M','Monday',5],['T','Tuesday',5],['W','Wednesday',4],['T','Thursday',2],['F','Friday',5],['S','Saturday',3],['S','Sunday',5]];
+const S={v:'hello',day:[['10:00','lean',1],['11:00','recline',1],['12:00','recline',0],['13:00','tilt',0],['14:00','lean',0]],snz:0,wasS:0,per:'week',d:4,sent:0,where:'Seat',pain:'Mild',note:'',tell:false,
+log:[{t:'Wed 25 May',a:'Seat, mild pain',b:'After the afternoon outside.',u:0},{t:'Mon 23 May',a:'Question for my therapist',b:'Can I do more leaning when I am at my desk?',u:1}]};
+const app=document.getElementById('app');let tick0=0,prev='';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cur=()=>S.day.findIndex(x=>!x[2]);
+const hd=(t,s)=>`<div class="hd"><div><h1 tabindex="-1">${t}</h1><p class="g" style="margin-top:5px">${s}</p></div><button class="aa" data-a="size" aria-label="Change text size">Aa</button></div>`;
+const V={
+hello:()=>`<div class="full">${hd('Hello, John','Welcome to Alba')}<div style="margin:10px 0">${chair([-14,0,0,0])}</div><p style="font-size:1.45rem;line-height:1.25;font-weight:600">Alba tells you when to change position, and shows you how.</p><p class="g" style="margin-top:12px">Your therapist has prepared your plan. You can move at your own pace.</p><div class="end"><button class="b" data-a="go" data-k="today">Show my day</button></div></div>`,
+today:()=>{const c=cur(),n=S.day.filter(x=>x[2]).length;let k;
+if(c<0)k=`<div class="card inv"><p class="big" style="font-size:2.6rem">All done</p><p style="margin-top:10px">You completed today’s plan. Your next exercise is tomorrow at 10:00.</p></div>`;
+else{const e=EX[S.day[c][1]];k=`<div class="card ${S.snz?'':'inv'}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><p style="font-weight:600">${S.snz?'Snoozed':'Next, in'}</p><p class="big">${S.snz?'10':'12'}<span style="font-size:1.4rem;letter-spacing:0"> min</span></p></div>${chair(e.p,!S.snz,142)}</div>
+<p style="font-size:1.5rem;font-weight:700;margin:8px 0 ${S.snz?4:14}px">${e.n}</p>${S.snz?'<p style="margin-bottom:14px">That is fine. Start when you are ready. You can snooze once each time.</p>':''}
+<button class="b ${S.snz?'':'w'}" data-a="start">Start now</button><div class="pair">${S.snz?'<button class="b o" data-a="unsnz">Undo snooze</button>':'<button class="b o" data-a="snz">Snooze</button>'}<button class="b o" data-a="go" data-k="swap">Change</button></div></div>`}
+return hd('Today','Thursday 26 May')+k+`<h2>${n} of 5 done</h2><div class="seg">${S.day.map(x=>`<i class="${x[2]?'on':''}"></i>`).join('')}</div><div style="margin-top:10px">${S.day.map((x,i)=>i===c?'':`<div class="row"><span class="tm">${x[0]}</span><b>${EX[x[1]].n}</b>${x[2]?tick:'<span class="ok no"></span>'}</div>`).join('')}</div>`},
+swap:()=>hd('Choose an exercise','Your therapist allows these three')+Object.keys(EX).map(k=>`<button class="row" data-a="pick" data-k="${k}">${chair(EX[k].p,0,112)}<b>${EX[k].n}</b>${S.day[cur()][1]===k?tick:'<span class="ok no"></span>'}</button>`).join('')+'<button class="b o" style="margin-top:22px" data-a="go" data-k="today">Back</button>',
+run:()=>{const e=EX[S.day[cur()][1]];return `<div class="full"><h1 tabindex="-1">${e.n}</h1><p style="margin-top:10px">${e.s}</p><div style="margin:auto 0" id="fig">${chair([0,0,0,0])}</div><p id="left" aria-live="off" style="font-size:4.6rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">3:00</p><div class="seg" id="rs">${'<i></i>'.repeat(12)}</div><div class="end"><button class="b o" data-a="stop">Stop</button></div></div>`},
+done:()=>{const n=S.day.filter(x=>x[2]).length,c=cur();return `<div class="full"><h1 tabindex="-1" style="font-size:3rem">Well done</h1><p style="margin-top:12px;font-size:1.35rem">${n} of 5 for today.${c>=0?` The next one is at ${S.day[c][0]}.`:''}</p><div style="margin:auto 0">${chair([0,0,0,0])}</div><div class="end"><button class="b" data-a="go" data-k="today">Back to today</button><button class="b o" data-a="go" data-k="add">Log how you are feeling</button></div></div>`},
+progress:()=>{const w=S.per==='week',d=WK[S.d],full=WK.filter(x=>x[2]===5).length,m=[...'1101101111011110110111011'];
+return hd('Progress',w?'16 to 22 May':'1 to 25 May')+`<div class="tog"><button data-a="per" data-k="week" aria-pressed="${w}">Week</button><button data-a="per" data-k="month" aria-pressed="${!w}">Month</button></div>`+(w?`<p style="font-size:1.6rem;font-weight:700;margin-top:22px;line-height:1.2">You finished every exercise on ${full} of 7 days</p><div class="bars">${WK.map((x,i)=>`<button data-a="d" data-k="${i}" aria-pressed="${S.d===i}" aria-label="${x[1]}, ${x[2]} of 5"><span><i style="height:${x[2]*20}%"></i></span>${x[0]}</button>`).join('')}</div><p style="margin-top:14px"><b>${d[1]}</b>, ${d[2]} of 5 exercises</p>`
+:`<p style="font-size:1.6rem;font-weight:700;margin-top:22px;line-height:1.2">You finished every exercise on ${m.filter(x=>x==='1').length} of 25 days</p><div class="cal"><span style="grid-column:span 6"></span>${m.map((x,i)=>`<i class="${x==='1'?'y':''}">${i+1}</i>`).join('')}</div>`)
++`<h2>Appointment on 2 June</h2><p class="g" style="margin-bottom:14px">Your therapist can see which positions you did.</p>${S.sent?`<div class="row" style="border:0;padding:8px 0">${tick}<b>Report sent</b></div>`:'<button class="b" data-a="send">Send my report</button>'}`},
+plan:()=>hd('Plan','Set by your therapist')+`<p style="font-size:1.6rem;font-weight:700;line-height:1.2">Every hour, hold for 3 minutes</p><p class="g" style="margin:8px 0 14px">You can snooze once each time, for 10 minutes.</p>`+Object.values(EX).map(e=>`<div class="row">${chair(e.p,0,112)}<div><b>${e.n}</b></div></div>`).join('')+`<p style="margin:22px 0 14px">Your therapist looks after your exercise plan. You can ask them about any changes.</p><button class="b o" data-a="go" data-k="ask">Ask a question</button>`,
+journal:()=>hd('Journal','A place to keep track of how you feel')+`<button class="b" data-a="go" data-k="add">Add an entry</button><div style="margin-top:14px">${S.log.map(l=>`<div class="row" style="display:block"><p class="g">${l.t}</p><b>${l.a}</b><p>${esc(l.b)}</p>${l.u?'<p class="urg" style="margin-top:4px">Marked for your therapist</p>':''}</div>`).join('')}</div>`,
+add:()=>{const P=['Shoulders','Lower back','Seat','Thighs','Heels'],on=k=>S.where===k?'var(--main)':'#D3DED5';
+return hd(S.q?'Ask a question':'New entry','Thursday 26 May')+(S.q?'':`<h2 style="margin-top:0">Where are you feeling discomfort?</h2><div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 100 220" style="width:104px;flex:none" aria-hidden="true"><circle cx="50" cy="18" r="14" fill="#D3DED5"/><rect x="20" y="37" width="60" height="22" rx="11" fill="${on('Shoulders')}"/><path d="M14 52v52M86 52v52" stroke="#D3DED5" stroke-width="11" stroke-linecap="round"/><rect x="29" y="61" width="42" height="18" rx="4" fill="#D3DED5"/><rect x="29" y="81" width="42" height="21" rx="4" fill="${on('Lower back')}"/><rect x="27" y="104" width="46" height="26" rx="11" fill="${on('Seat')}"/><path d="M39 140v26M61 140v26" stroke="${on('Thighs')}" stroke-width="17" stroke-linecap="round"/><path d="M39 183v10M61 183v10" stroke="#D3DED5" stroke-width="14" stroke-linecap="round"/><path d="M39 209h0M61 209h0" stroke="${on('Heels')}" stroke-width="16" stroke-linecap="round"/></svg><div class="chips">${P.map(p=>`<button data-a="where" data-k="${p}" aria-pressed="${S.where===p}">${p}</button>`).join('')}</div></div>
+<h2>How strong is it?</h2><div class="chips">${['Mild','Moderate','Strong'].map(p=>`<button data-a="pain" data-k="${p}" aria-pressed="${S.pain===p}">${p}</button>`).join('')}</div>
+`)+`<h2><label for="note">${S.q?'Your question':'Anything to add?'}</label></h2><textarea id="note" placeholder="${S.q?'':'Optional'}">${esc(S.note)}</textarea><button class="tell" data-a="tell" aria-pressed="${S.tell}"><b>Share this with my therapist</b><span class="sw"></span></button><button class="b" data-a="save">Save</button><button class="b o" style="margin-top:10px" data-a="go" data-k="journal">Cancel</button>`}};
+const tabs={today:'today',swap:'today',progress:'progress',plan:'plan',journal:'journal',add:'journal'};
+const draw=()=>{const m=app.querySelector('main'),y=m&&prev===S.v?m.scrollTop:0,t=tabs[S.v];
+app.innerHTML=`<main>${V[S.v]()}</main>`+(t?`<nav aria-label="App">${Object.keys(I).map(k=>`<button data-a="go" data-k="${k}" ${t===k?'aria-current="page"':''}>${ico(k)}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</nav>`:'');
+app.querySelector('main').scrollTop=y;if(prev&&prev!==S.v)app.querySelector('h1').focus({preventScroll:true});prev=S.v};
+const run=()=>{S.v='run';draw();const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
+tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.snz=0;S.v='done';return draw()}
+document.getElementById('left').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;app.querySelectorAll('#rs i').forEach((e,i)=>e.classList.toggle('on',(180-s)/15>i))},location.hash==='#demo'?70:1000)};
+app.addEventListener('input',e=>{if(e.target.id==='note')S.note=e.target.value});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,a=b.dataset.a;
+if(a==='size'){document.documentElement.classList.toggle('big');return}
+if(a==='start')return run();
+if(a==='stop'){clearInterval(tick0);S.v='today'}
+if(a==='go'){if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}if(a==='snz')S.snz=1;if(a==='unsnz')S.snz=0;
+if(a==='pick'){S.day[cur()][1]=k;S.v='today'}if(a==='per')S.per=k;if(a==='d')S.d=+k;if(a==='send')S.sent=1;if(a==='where')S.where=k;if(a==='pain')S.pain=k;if(a==='tell')S.tell=!S.tell;
+if(a==='save'){S.log.unshift({t:'Today',a:S.q?'Question for my therapist':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
+draw();const f=[...app.querySelectorAll('[data-a]')].find(x=>x.dataset.a===a&&x.dataset.k===k);if(f&&!['go','pick','save','stop'].includes(a))f.focus({preventScroll:true})});
+draw();
+}</script></body></html>
