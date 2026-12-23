@@ -35,6 +35,8 @@ textarea{width:100%;font:inherit;border:2px solid var(--k);border-radius:16px;pa
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #app{--cb:var(--paper)}.card{--cb:#fff}.card.inv{--cb:#F4F8F4}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleY(0)}to{transform:none}}@keyframes pop{from{transform:scale(.4)}60%{transform:scale(1.12)}to{transform:none}}
+.new>*{animation:up .45s ease-out both}.new>:nth-child(2){animation-delay:.06s}.new>:nth-child(3){animation-delay:.12s}.new>:nth-child(n+4){animation-delay:.18s}.new .bars i{transform-origin:bottom;animation:grow .8s .15s cubic-bezier(.2,.7,.2,1) both}.new .ok:not(.no){animation:pop .5s .3s ease-out both}.b,.chips button,.tog button{transition:background .25s,transform .2s}.b:active{transform:scale(.98)}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* Alba refresh — Sage Green / Rehabilitation Companion */
 html,body{background:var(--paper);color:var(--k)}
 body{font-size:1.0625rem;line-height:1.48}
@@ -142,7 +144,7 @@ return hd(S.q?'Ask a question':'New entry','Thursday 26 May')+(S.q?'':`<h2 style
 `)+`<h2><label for="note">${S.q?'Your question':'Anything to add?'}</label></h2><textarea id="note" placeholder="${S.q?'':'Optional'}">${esc(S.note)}</textarea><button class="tell" data-a="tell" aria-pressed="${S.tell}"><b>Share this with my therapist</b><span class="sw"></span></button><button class="b" data-a="save">Save</button><button class="b o" style="margin-top:10px" data-a="go" data-k="journal">Cancel</button>`}};
 const tabs={today:'today',swap:'today',progress:'progress',plan:'plan',journal:'journal',add:'journal'};
 const draw=()=>{const m=app.querySelector('main'),y=m&&prev===S.v?m.scrollTop:0,t=tabs[S.v];
-app.innerHTML=`<main>${V[S.v]()}</main>`+(t?`<nav aria-label="App">${Object.keys(I).map(k=>`<button data-a="go" data-k="${k}" ${t===k?'aria-current="page"':''}>${ico(k)}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</nav>`:'');
+app.innerHTML=`<main class="${prev===S.v?'':'new'}">${V[S.v]()}</main>`+(t?`<nav aria-label="App">${Object.keys(I).map(k=>`<button data-a="go" data-k="${k}" ${t===k?'aria-current="page"':''}>${ico(k)}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</nav>`:'');
 app.querySelector('main').scrollTop=y;if(prev&&prev!==S.v)app.querySelector('h1').focus({preventScroll:true});prev=S.v};
 const run=()=>{S.v='run';draw();const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
 tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.snz=0;S.v='done';return draw()}
