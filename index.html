@@ -401,6 +401,15 @@ const show=()=>{const h=location.hash.slice(1),v=h==='alba'||h==='robot'||h==='s
  if(h==='contact'){$('#contact').scrollIntoView();return}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));follow(v);home=v==='home';bar();
  const t=(h==='work'||h==='ways'||h==='try'||h==='interviews'||h==='studies'||h==='publications'||h.startsWith('r-')||h==='about'||h==='sketches'||h==='wireframes'||h==='drawings'||h==='summary'||h.startsWith('p-'))&&document.getElementById(h);t?t.scrollIntoView():scrollTo(0,0);reveal()};
+/* Black stars that twinkle where the mouse has been. Mouse only; off when the visitor prefers less motion. */
+if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const c=document.createElement('canvas'),x=c.getContext('2d');c.id='stars';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';document.body.append(c);
+let L=[],on=0,px=null,py=0,gap=0,dpr=1;const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr};fit();addEventListener('resize',fit);
+const dark=matchMedia('(prefers-color-scheme:dark)'),star=(r)=>{x.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2,b=a+Math.PI/2;if(!i)x.moveTo(r,0);x.quadraticCurveTo(Math.cos(a+Math.PI/4)*r*.13,Math.sin(a+Math.PI/4)*r*.13,Math.cos(b)*r,Math.sin(b)*r)}x.closePath()};
+const tick=t=>{x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,innerWidth,innerHeight);L=L.filter(s=>t-s.t<s.d);for(const s of L){const k=Math.max(0,(t-s.t)/s.d),e=Math.sin(Math.PI*Math.pow(k,.6)),w=.72+.28*Math.cos(k*15+s.a*9);x.save();x.translate(s.x,s.y+k*10);x.rotate(s.a+k*.5);x.globalAlpha=Math.min(1,e*1.25);star(s.r*e*w+.01);x.lineWidth=1.6;x.strokeStyle=s.w?'rgba(0,0,0,.25)':'rgba(255,255,255,.65)';x.stroke();x.fillStyle=s.w?'#fff':'#0b0d0c';x.fill();x.restore()}
+if(L.length)requestAnimationFrame(tick);else on=0};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const X=e.clientX,Y=e.clientY;if(px===null){px=X;py=Y;return}const d=Math.hypot(X-px,Y-py),w=dark.matches||!!e.target.closest?.('footer'),n=performance.now();
+for(gap+=d;gap>=20&&L.length<70;gap-=20){const f=d?Math.random():1,big=Math.random()<.28;L.push({x:px+(X-px)*f+(Math.random()-.5)*26,y:py+(Y-py)*f+(Math.random()-.5)*26,r:big?11+Math.random()*5:4+Math.random()*4,a:(Math.random()-.5)*.6,t:n+Math.random()*90,d:650+Math.random()*450,w})}gap%=20;px=X;py=Y;if(L.length&&!on){on=1;requestAnimationFrame(tick)}},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{px=null})}
 document.querySelectorAll('.wtg button').forEach((b,i,l)=>b.onclick=()=>{l.forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('.wfs').classList.toggle('fin',i===1)});
 addEventListener('hashchange',show);if(location.hash)show();else{bar();reveal()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();show()}});
