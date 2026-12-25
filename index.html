@@ -3,7 +3,7 @@
 <title>Alex Dai, UX/UI designer and researcher</title>
 <meta name="description" content="Portfolio of Alex Dai, UX/UI designer and researcher: interface design, user studies and human factors research for health and industrial products.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F7F3,#1B2420);--ink:light-dark(#2F3D37,#EEF3EF);--mute:light-dark(#5C6B63,#B4C3BA);--line:light-dark(#D5DED6,#3B4A42);--soft:light-dark(#EAF0EA,#232F29);--link:light-dark(#3F6350,#A9CBB6);--deep:#466A57;--band:light-dark(#DCE8DE,#2C3D34)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -69,8 +69,8 @@ body.clear nav{position:fixed;left:0;right:0;background:none;border-color:transp
 .four h3{margin-top:14px;text-align:center}.four p{text-align:center;color:var(--mute);font-size:15px;margin:2px auto 0;padding:0 8px;text-wrap:balance}@media(hover:hover){.four a:hover .im>*{transform:scale(1.04)}.four a:hover h3{text-decoration:underline}}
 @media(max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.ways{grid-template-columns:minmax(0,1fr)}.four h3{font-size:17px}}
 </style>
-<section class="film1"><video id="heroV" muted loop playsinline preload="auto" poster="vid/hero.jpg" aria-label="A white robot arm carries a small part along a drawn path from A to B"></video>
-<div><h1>UX/UI designer and researcher</h1><a class="ul" href="#ways">See my work</a></div>
+<section class="film1"><video id="heroV" muted loop playsinline preload="auto" poster="vid/hero.jpg" aria-label="A small see-through digital twin of a robot arm, above a tablet, is moved along a path. The real robot arm behind it follows with a part in its gripper."></video>
+<div><h1>UX/UI designer <em>and researcher</em></h1><a class="ul" href="#ways">See my work</a></div>
 <button id="hold" aria-label="Pause the film"></button></section>
 <section class="say"><p>I design interfaces for health and industrial products, and I test them with the people who use them.</p></section>
 <section class="ways" id="ways">
@@ -190,7 +190,7 @@ body.clear nav{position:fixed;left:0;right:0;background:none;border-color:transp
 
 <style>.why{display:grid;gap:0;margin-top:30px}.why div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,5vw,72px);border-top:1px solid #A9BFB0;padding:18px 0}.why p:first-child{font-weight:700;font-size:19px;line-height:1.35}@media(max-width:640px){.why div{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band"><div class="in"><h2>What people told us, and what I changed</h2><div class="why">
-<div><p>“My eyesight is not good, so I need larger fonts,” said a participant in our street test.</p><p>The next exercise is set in very large type, text is dark on a light ground, and the Aa button makes everything bigger.</p></div>
+<div><p><span class="said">“My eyesight is not good, so I need larger fonts,”</span> said a participant in our street test.</p><p>The next exercise is set in very large type, text is dark on a light ground, and the Aa button makes everything bigger.</p></div>
 <div><p>Some testers never noticed the helper character at the bottom of the screen.</p><p>There is no character to miss. The next step is the largest thing on the screen, at the top.</p></div>
 <div><p>Exercises often come at a bad moment, such as in a café.</p><p>Snooze sits right under Start. The app says that is fine, and allows it once each time.</p></div>
 <div><p>Therapists set the angles. Patients should not change them.</p><p>No angles appear. Users choose between the exercises their therapist allows.</p></div>
@@ -291,6 +291,17 @@ body.clear nav{position:fixed;left:0;right:0;background:none;border-color:transp
 <style>footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:end}footer a{color:#fff;overflow-wrap:anywhere}</style>
 <footer class="band" id="contact" style="background:linear-gradient(120deg,#2A3B33,#3E5E4E 65%,#7A5546);color:#fff"><div class="in"><div class="st"><h2>Contact</h2><p>Open to UX/UI, UX research and human factors roles.</p></div><div class="st"><p><a href="mailto:yaemokugo@gmail.com">yaemokugo@gmail.com</a></p><p><a href="https://www.linkedin.com/in/xiranai-dai-93a414140">linkedin.com/in/xiranai-dai-93a414140</a></p></div></div></footer>
 
+<style>
+/* Type: Newsreader for titles, its italic for people's words, Albert Sans for everything you read or press */
+h1,h2,.me,.four h3,.case h3,.say p,.spic blockquote,.pub b{font-family:Newsreader,Georgia,serif;font-optical-sizing:auto;font-weight:380;letter-spacing:-.012em}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.06}h2{font-size:clamp(31px,3.8vw,46px);line-height:1.12}
+nav .me{font-size:26px;font-weight:420}.film1 h1{font-size:clamp(35px,min(4.4vw,7.4vh),62px);font-weight:380}
+.say p{font-size:clamp(29px,3.7vw,50px);line-height:1.17;font-weight:360}.way h2{font-size:clamp(36px,4.2vw,58px);font-weight:400}
+.four h3{font-size:25px;line-height:1.2;font-weight:420}.case h3{font-size:clamp(27px,2.7vw,34px)!important;line-height:1.16}
+.study h2{font-size:clamp(26px,2.3vw,31px);line-height:1.17;font-weight:400}.pub b{font-size:22px;font-weight:430}
+.spic blockquote,.said{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:400}.spic blockquote{font-size:clamp(25px,2.4vw,31px)}.said{font-size:1.35em;line-height:1.3}.spic cite{font-family:"Albert Sans",system-ui,sans-serif;letter-spacing:0}
+@media(max-width:480px){nav .me{font-size:21px}.four h3{font-size:21px}}
+</style>
 <script>{
 const $=s=>document.querySelector(s);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
