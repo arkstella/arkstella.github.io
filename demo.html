@@ -35,11 +35,11 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0;mar
 <h2>Controls</h2>
 <p class="s">Drag the gripper, or use the arrow keys. Click the buttons on the interface and on the teach pendant, or press Enter for the next step. Space brings the guidance back at any time.</p>
 <div id="xr"></div>
-<p class="s">Concept prototype, December 2026. The interface and its prompts are recreated from a PhD study on robot guidance. The numbers are your own runs, not study data. The route changes with every run. On a flat screen the depth of the gripper is assisted; in a headset it moves freely.</p>
+<p class="s">Concept prototype, December 2026. The interface and its prompts are recreated from a PhD study on robot guidance. The numbers are your own runs, not study data. The route changes with every run. On a flat screen the depth of the gripper is assisted; in a headset it moves freely. Arm and gripper models: MuJoCo Menagerie (<a href="arm-licenses.txt">licences</a>).</p>
 </aside>
 <script type="module">
-const $=i=>document.getElementById(i);let THREE,RoomEnvironment,RoundedBoxGeometry;
-try{THREE=await import('three');({RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'));({RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js'))}catch(e){$('load').textContent='The 3D library could not load. Check the connection and reload the page.';throw e}
+const $=i=>document.getElementById(i);let THREE,RoomEnvironment,RoundedBoxGeometry,GLTFLoader;
+try{THREE=await import('three');({RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'));({RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js'));({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'))}catch(e){$('load').textContent='The 3D library could not load. Check the connection and reload the page.';throw e}
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gip2.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gip2.'+k,JSON.stringify(v))}catch{}}};
 
@@ -128,34 +128,36 @@ const UB=[['Start Demonstration','#0b7a2a','#fff'],['Stop Demonstration','#c8201
 /* RViz look: grid on a dark ground */
 {const g=new THREE.GridHelper(6,12,'#8d9093','#6b6e71');g.position.y=.8;rviz.add(g);rviz.visible=false}
 
-/* ---- Robot arm: own generic design, two-link inverse kinematics ---- */
-const BASE=V(0,.8,-1.03),SH=.19,L1=.42,L2=.38,WR=.235,shell=mat('#eceeed',.28,.05),cover=mat('#3f6f86',.35,.1),arm=new THREE.Group();scene.add(arm);
-add(cyl(.095,.022),alu,V(BASE.x,.811,BASE.z),arm);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(cyl(.007,.008,.007,6),black,V(BASE.x+.082*Math.cos(a),.825,BASE.z+.082*Math.sin(a)),arm)}add(cyl(.068,.1,.074),shell,V(BASE.x,.87,BASE.z),arm);
-const waist=new THREE.Group();waist.position.copy(BASE);arm.add(waist);add(cyl(.066,.025),cover,V(0,.128,0),waist);
-/* limbs are built along +Y with length 1 pieces placed each frame */
-const limb=(r1,r2,L)=>{const g=new THREE.Group();arm.add(g);const pr=[[r1*1.16,0],[r1*1.16,.05],[r1,.075],[r1*.94,L*.35],[r2,L-.075],[r2*1.16,L-.05],[r2*1.16,L]].map(p=>new THREE.Vector2(...p));add(new THREE.LatheGeometry(pr,48),shell,V(),g);for(const y of[.062,L-.062])add(new THREE.TorusGeometry((y<.1?r1:r2)*1.08,.0035,10,48),black,V(0,y,0),g,Math.PI/2);return g};
-const up=limb(.047,.042,L1),fore=limb(.039,.034,L2);
-const knuckle=(r,l)=>{const g=new THREE.Group();arm.add(g);add(cyl(r,l),shell,V(),g);for(const s of[-1,1]){add(cyl(r*.93,.014),cover,V(0,s*(l/2+.006),0),g);add(new THREE.TorusGeometry(r*.97,.004,10,48),black,V(0,s*l/2,0),g,Math.PI/2);add(cyl(r*.4,.004),shell,V(0,s*(l/2+.014),0),g)}return g};
-const k1=knuckle(.063,.17),k2=knuckle(.055,.19),k3=knuckle(.042,.13);
-const hand=new THREE.Group();arm.add(hand);add(cyl(.037,.09),shell,V(0,.18,0),hand);add(cyl(.0385,.014),cover,V(0,.14,0),hand);add(cyl(.036,.012),alu,V(0,.127,0),hand);add(rb(.1,.055,.056,.012),black,V(0,.092,0),hand);add(rb(.07,.03,.004,.002),grey,V(0,.095,.0285),hand);add(rb(.13,.016,.036,.004),alu,V(0,.06,0),hand);
-const led=new THREE.MeshBasicMaterial({color:'#39c46b'});add(new THREE.TorusGeometry(.0375,.0028,8,48),led,V(0,.15,0),hand,Math.PI/2).castShadow=false;
-const fing=[-1,1].map(s=>{const g=new THREE.Group();hand.add(g);add(rb(.014,.075,.026,.003),steel,V(s*.012,.022,0),g);add(rb(.006,.036,.024,.002),black,V(s*.003,.002,0),g);return g});
+/* ---- Robot arm: UR5e with a Robotiq 2F-85, joints solved every frame ---- */
+const BASE=V(0,.822,-1.03),arm=new THREE.Group();scene.add(arm);add(cyl(.1,.022),alu,V(BASE.x,.811,BASE.z),arm);
+const{rig,glb}=await import('./arm.js'),gl=await new GLTFLoader().parseAsync(Uint8Array.from(atob(glb),c=>c.charCodeAt(0)).buffer,''),parts={},mats={};
+gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;mats[o.material.name]=o.material=mats[o.material.name]||o.material}});for(const o of[...gl.scene.children])parts[o.name]=o;
+const shell=mats.linkgray,cover=mats.urblue,shell0=shell.color.clone(),cover0=cover.color.clone(),led={color:new THREE.Color()};
+const root=new THREE.Group();root.position.copy(BASE);root.rotation.x=-Math.PI/2;arm.add(root);const fix=(g,m)=>{new THREE.Matrix4().fromArray(m).decompose(g.position,g.quaternion,g.scale)};
+const joints=[];let tip=root;for(const[n,m,ax]of rig.b){const g=new THREE.Group();fix(g,m);tip.add(g);tip=g;if(ax){const j=new THREE.Group();j.ax=V(...ax);g.add(j);joints.push(j);tip=j}if(parts[n])tip.add(parts[n])}
+const flange=new THREE.Group();fix(flange,rig.site);tip.add(flange);
+const grip=(copy)=>{const G=new THREE.Group();G.L={};for(const n in rig.p[0])if(parts['g_'+n]){const g=new THREE.Group();g.add(copy?parts['g_'+n].clone():parts['g_'+n]);G.add(g);G.L[n]=g}return G},pa=V(),pb=V(),qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),sc=V(),ma=new THREE.Matrix4();
+const shut=(G,f)=>{const k=Math.min(4,Math.floor(f*5)),t=f*5-k;for(const n in G.L){ma.fromArray(rig.p[k][n]).decompose(pa,qa,sc);ma.fromArray(rig.p[k+1][n]).decompose(pb,qb,sc);G.L[n].position.lerpVectors(pa,pb,t);G.L[n].quaternion.slerpQuaternions(qa,qb,t)}return rig.pinch[k]*(1-t)+rig.pinch[k+1]*t};
+const ghostG=grip(true),gripper=grip(false);flange.add(gripper);
+const hand=new THREE.Group();arm.add(hand);
 /* handle ring to grab */
-const halo=new THREE.Mesh(new THREE.TorusGeometry(.088,.0055,14,64),new THREE.MeshBasicMaterial({color:'#2fc46a',toneMapped:false}));halo.rotation.x=Math.PI/2;halo.position.y=.1;hand.add(halo);
-let hose;const hoseM=mat('#1b1e21',.5);const Y=V(0,1,0);let closed=0;
-function pose(){const S=V(BASE.x,BASE.y+SH,BASE.z),W=T.clone();W.y+=WR;const dx=W.x-S.x,dz=W.z-S.z,r=Math.hypot(dx,dz)||1e-4,h=W.y-S.y,d=Math.min(Math.hypot(r,h),L1+L2-.002),a=Math.atan2(h,r)+Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),ux=dx/r,uz=dz/r,E=V(S.x+ux*L1*Math.cos(a),S.y+L1*Math.sin(a),S.z+uz*L1*Math.cos(a)),n=V(-uz,0,ux);
- waist.rotation.y=Math.atan2(ux,uz);const o1=n.clone().multiplyScalar(.075),o2=n.clone().multiplyScalar(-.03),put=(g,p,q,o)=>{g.position.copy(p).add(o);g.quaternion.setFromUnitVectors(Y,q.clone().sub(p).normalize())};
- put(up,S,E,o1);put(fore,E,W,o2);for(const[k,p,o]of[[k1,S,.02],[k2,E,.025],[k3,W,-.01]]){k.position.copy(p).addScaledVector(n,o);k.quaternion.setFromUnitVectors(Y,n)}
- hand.position.copy(T);hand.rotation.y=0;closed+=((['toB','release','release2'].includes(step)?1:0)-closed)*.18;fing.forEach((f,i)=>f.position.x=(i?1:-1)*(.05-.022*closed));
- const u=V(0,1,0),back=V(-ux,0,-uz),c=new THREE.CatmullRomCurve3([V(BASE.x,.86,BASE.z).addScaledVector(back,.07),S.clone().addScaledVector(back,.1).add(o1),S.clone().lerp(E,.55).add(o1).addScaledVector(back,.075),E.clone().add(o1).addScaledVector(u,.095),E.clone().lerp(W,.5).add(o2).addScaledVector(u,.075),W.clone().addScaledVector(u,.07).add(o2),V(T.x,T.y+.13,T.z).addScaledVector(n,-.055)]);
- const g=new THREE.TubeGeometry(c,54,.0075,8);if(hose){hose.geometry.dispose();hose.geometry=g}else hose=add(g,hoseM,V(),arm)}
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.098,.0055,14,64),new THREE.MeshBasicMaterial({color:'#2fc46a',toneMapped:false}));halo.rotation.x=Math.PI/2;halo.position.y=.12;hand.add(halo);
+const Y=V(0,1,0),DOWN=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));let closed=0,Q=[-1.34,-2.2,-1.3,1.94,-1.571,.23],eased=false;
+const turn=()=>{joints.forEach((j,i)=>j.quaternion.setFromAxisAngle(j.ax,Q[i]))};
+/* damped least squares on the six joints, starting from the last pose */
+const wp=V(),wq=new THREE.Quaternion(),jp=V(),jq=new THREE.Quaternion(),dq=new THREE.Quaternion(),want=V();
+function solve(n){for(let it=0;it<n;it++){turn();flange.getWorldPosition(wp);flange.getWorldQuaternion(wq);dq.copy(DOWN).multiply(wq.invert());if(dq.w<0)dq.set(-dq.x,-dq.y,-dq.z,-dq.w);const e=[want.x-wp.x,want.y-wp.y,want.z-wp.z,2*dq.x,2*dq.y,2*dq.z];if(Math.hypot(...e)<2e-4)return;
+ const Jc=joints.map(j=>{j.getWorldPosition(jp);const a=j.ax.clone().applyQuaternion(j.getWorldQuaternion(jq)),c=a.clone().cross(wp.clone().sub(jp));return[c.x,c.y,c.z,a.x,a.y,a.z]});
+ const M6=e.map((v,r)=>[...e.map((_,c)=>Jc.reduce((s,q)=>s+q[r]*q[c],0)+(r===c?2e-5:0)),v]);for(let i=0;i<6;i++){let p=i;for(let r=i+1;r<6;r++)if(Math.abs(M6[r][i])>Math.abs(M6[p][i]))p=r;[M6[i],M6[p]]=[M6[p],M6[i]];for(let r=0;r<6;r++)if(r!==i){const f=M6[r][i]/M6[i][i];for(let c=i;c<7;c++)M6[r][c]-=f*M6[i][c]}}
+ const y=M6.map((r,i)=>r[6]/r[i]);Q=Q.map((q,i)=>q+clamp(Jc[i].reduce((s,v,r)=>s+v*y[r],0),-.2,.2))}turn()}
+function pose(){hand.position.copy(T);const c=['toB','release','release2'].includes(step)?1:0;closed+=(c-closed)*.18;want.copy(T);want.y+=shut(gripper,closed);solve(eased?6:300);eased=true}
 
 /* ---- Spatial guidance ---- */
 const HB='#1668ff',hol=(o,c=HB)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
 const lane=c=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(c,220,.0042,10),new THREE.MeshBasicMaterial({color:HB,toneMapped:false})),new THREE.Mesh(new THREE.TubeGeometry(c,160,.026,20),hol(.13)));guide.add(g);return g},laneA=lane(toA),lanes=ROUTES.map(lane),haze=[laneA,...lanes].map(g=>g.children[1]);
 const ND=26,chev=new THREE.InstancedMesh(new THREE.ConeGeometry(.0125,.03,20),new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),ND);chev.frustumCulled=false;guide.add(chev);
 /* ghost of the gripper at the target */
-const ghost=new THREE.Group();guide.add(ghost);{const m=hol(.34);for(const[g,p]of[[rb(.1,.055,.056,.012),V(0,.092,0)],[rb(.13,.016,.036,.004),V(0,.06,0)],[cyl(.037,.09),V(0,.18,0)],[rb(.014,.075,.026,.003),V(-.05,.022,0)],[rb(.014,.075,.026,.003),V(.05,.022,0)]]){const q=new THREE.Mesh(g,m);q.position.copy(p);ghost.add(q)}const r=new THREE.Mesh(new THREE.RingGeometry(.07,.078,64),hol(.95));r.rotation.x=-Math.PI/2;r.position.y=-.028;ghost.add(r);ghost.ring=r}
+const ghost=new THREE.Group();guide.add(ghost);{const m=hol(.3);m.depthWrite=true;const G=ghostG;const h=shut(G,0);G.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=o.receiveShadow=false}});G.rotation.x=Math.PI/2;G.position.y=h;ghost.add(G);const r=new THREE.Mesh(new THREE.RingGeometry(.07,.078,64),hol(.95));r.rotation.x=-Math.PI/2;r.position.y=-.028;ghost.add(r);ghost.ring=r}
 const N=1500,M=new THREE.Matrix4(),dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.0055,10,8),new THREE.MeshBasicMaterial({toneMapped:false}),N);dots.count=0;dots.frustumCulled=false;guide.add(dots);const GOOD=new THREE.Color('#1fb257'),BAD=new THREE.Color('#e5391f');dots.setColorAt(0,GOOD);
 const tie=new THREE.Mesh(cyl(.0025,1,.0025,8),new THREE.MeshBasicMaterial({color:'#e5391f',toneMapped:false}));guide.add(tie);
 const between=(m,p,q)=>{const d=q.clone().sub(p),l=d.length()||1e-4;m.position.copy(p).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(Y,d.divideScalar(l))};
@@ -203,7 +205,7 @@ const ro=new ResizeObserver(fit);ro.observe(view);
 
 /* ---- Moving the gripper ---- */
 const moves=()=>step==='toA'||step==='toB',ray=new THREE.Raycaster(),m2=new THREE.Vector2();let drag=null,J=[1,0,0,1];
-const limit=p=>{p.x=clamp(p.x,-.5,.5);p.y=clamp(p.y,.853,1.34);p.z=clamp(p.z,-.74,-.44);return p},assist=p=>{p.z=near(p,path(),true)[1].z;return limit(p)};
+const limit=p=>{p.x=clamp(p.x,-.5,.5);p.y=clamp(p.y,.853,1.34);p.z=clamp(p.z,-.74,-.44);{const h=p.y+.25-.985,r=Math.hypot(p.x,p.z-BASE.z),m=Math.sqrt(.82**2-h*h);if(r>m)p.x=Math.sign(p.x)*Math.sqrt(Math.max(0,m*m-(p.z-BASE.z)**2))}return p},assist=p=>{p.z=near(p,path(),true)[1].z;return limit(p)};
 const screen=p=>{const q=p.clone().project(cam),r=$('c').getBoundingClientRect();return{x:r.left+(q.x+1)/2*r.width,y:r.top+(1-q.y)/2*r.height}};
 /* pixels per metre along world x and y, kept from the last look at the robot */
 function gauge(){if(looking)return;const o=screen(T),x=screen(V(T.x+.05,T.y,T.z)),y=screen(V(T.x,T.y+.05,T.z)),n=[(x.x-o.x)/.05,(y.x-o.x)/.05,(x.y-o.y)/.05,(y.y-o.y)/.05];if(Math.abs(n[0]*n[3]-n[1]*n[2])>100)J=n}
@@ -239,8 +241,8 @@ function frame(){const n=performance.now(),dt=Math.min((n-prev)/1000,.05);prev=n
  const k=calm?1:1-Math.exp(-dt*11),wo=onPart&&open?1:0;fade+=(wo-fade)*k;win.visible=fade>.02;if(win.visible){const tall=cam.aspect<1&&!vr;wB.visible=wf.visible=!tall;wA.position.x=tall?0:-.372*960/1080/2;const z=tall?1.75:1;win.scale.setScalar(z*(.94+.06*fade));win.position.set(0,1.262+(1-fade)*.03,-.41);win.quaternion.copy(vr?WQ:cam.quaternion);wA.material.opacity=wB.material.opacity=fade;wf.material.opacity=fade*.96}
  if((onPart?win.visible:true)&&tick%2===0||tick<3){const keep=[guide.visible,room.visible,mon.visible,win.visible,props.visible,scene.background,R.xr.enabled,laneA.visible,lanes[route].visible,ghost.visible,chev.visible,tie.visible,halo.visible,scene.environmentIntensity];guide.visible=rviz.visible=laneA.visible=lanes[route].visible=true;haze.forEach(m=>m.visible=false);room.visible=mon.visible=win.visible=props.visible=ghost.visible=chev.visible=tie.visible=halo.visible=false;scene.background=INK;shell.color.set('#7d8184');cover.color.set('#63aee0');partM.color.set('#18a01c');
   R.xr.enabled=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(rt);R.render(scene,twin);R.setRenderTarget(null);R.shadowMap.autoUpdate=true;
-  [guide.visible,room.visible,mon.visible,win.visible,props.visible,scene.background,R.xr.enabled,laneA.visible,lanes[route].visible,ghost.visible,chev.visible,tie.visible,halo.visible,scene.environmentIntensity]=keep;haze.forEach(m=>m.visible=true);rviz.visible=false;shell.color.set('#eceeed');cover.color.set('#3f6f86');partM.color.set('#e8a417')}
+  [guide.visible,room.visible,mon.visible,win.visible,props.visible,scene.background,R.xr.enabled,laneA.visible,lanes[route].visible,ghost.visible,chev.visible,tie.visible,halo.visible,scene.environmentIntensity]=keep;haze.forEach(m=>m.visible=true);rviz.visible=false;shell.color.copy(shell0);cover.color.copy(cover0);partM.color.set('#e8a417')}
  for(const m of[mA,mB])m.material.color.set(onPart?'#0b0d0f':'#fff');guide.visible=onPart;R.render(scene,cam)}
-self.demo={T,ptsA,ptsR,screen,get step(){return step},get route(){return route},get open(){return open}};
+self.demo={goal,cam,scene,R,flange,err:()=>flange.getWorldPosition(V()).distanceTo(want),Q:()=>Q,T,ptsA,ptsR,screen,get step(){return step},get route(){return route},get open(){return open}};
 fit();list();sync();xr();R.setAnimationLoop(frame);$('load').remove();
 </script></body></html>
