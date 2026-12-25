@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Alex Dai, UX/UI designer and researcher</title>
-<meta name="description" content="Portfolio of Alex Dai, UX/UI designer and researcher: interface design, user studies and human factors research for health and industrial products.">
+<title>Alex Dai, human–robot collaboration researcher and UX/UI designer</title>
+<meta name="description" content="Portfolio of Alex Dai, human–robot collaboration researcher and UX/UI designer: user studies, human factors research and interface design for industrial and health products.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ body.clear nav{position:fixed;left:0;right:0;background:none;border-color:transp
 @media(hover:hover){.case:hover .pic>img,.tiles a:hover .pc img,.tiles a:hover .pc svg,.ill figure:hover img{transform:scale(1.04)}.row4 .ph:hover{transform:translateY(-6px)}.btn:hover{transform:translateY(-2px)}#play.btn:hover{transform:translate(-50%,-54%)}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 </style>
-<nav aria-label="Main"><div class="in"><div><a href="#design">Design</a><a href="#research">Research</a></div><a class="me" href="#home">Alex Dai</a><div><a href="#about">About</a><a href="#contact">Contact</a></div></div></nav>
+<nav aria-label="Main"><div class="in"><div><a href="#research">Research</a><a href="#design">Design</a></div><a class="me" href="#home">Alex Dai</a><div><a href="#about">About</a><a href="#contact">Contact</a></div></div></nav>
 
 <main class="view on" id="v-home">
 <style>
@@ -69,13 +69,33 @@ body.clear nav{position:fixed;left:0;right:0;background:none;border-color:transp
 .four h3{margin-top:14px;text-align:center}.four p{text-align:center;color:var(--mute);font-size:15px;margin:2px auto 0;padding:0 8px;text-wrap:balance}@media(hover:hover){.four a:hover .im>*{transform:scale(1.04)}.four a:hover h3{text-decoration:underline}}
 @media(max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.ways{grid-template-columns:minmax(0,1fr)}.four h3{font-size:17px}}
 </style>
+<style>
+/* Title: two halves, and a signal that turns into a button */
+.film1 video{height:92%;object-position:50% 40%;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}.film1>div{padding-bottom:clamp(22px,4vh,48px)}.film1 div h1{font-size:clamp(27px,3.25vw,52px);line-height:1.1}@media(min-width:900px){.film1 div h1{white-space:nowrap}}@media(max-width:899px){.film1 h1 a{display:table!important;margin:auto}}@media(orientation:portrait) and (max-width:900px){.film1 video{height:100%;object-position:50% 50%;-webkit-mask:none;mask:none}}@media(orientation:portrait) and (max-width:600px){.film1 video{height:86%;object-position:50% 100%;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}}
+.film1 h1 a{color:inherit;text-decoration:none;display:inline-block;padding-bottom:.08em;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .7s cubic-bezier(.2,.7,.2,1)}.film1.r h1 a:first-child,.film1.d h1 a:last-child,.film1 h1 a:hover,.film1 h1 a:focus-visible{background-size:100% 1.5px}
+.film1 .lead{font-size:clamp(16px,1.35vw,20px);margin-top:8px!important;text-wrap:balance}
+.sig{position:relative;display:grid;place-items:center;width:340px;max-width:100%;height:54px;margin:10px auto 0;color:#fff;font-weight:600;font-size:17px;text-decoration:none}.sig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.sig span{position:relative;transition:opacity .35s;opacity:0}.sig.on span{opacity:1}.sig path{stroke:#2F3D37;stroke-width:2;stroke-linejoin:round;fill:#2F3D37;fill-opacity:0}.sig.on:hover path{fill:#466A57;stroke:#466A57}
+</style>
 <section class="film1"><video id="heroV" muted loop playsinline preload="auto" poster="vid/hero.jpg" aria-label="A small see-through digital twin of a robot arm, above a tablet, is moved along a path. The real robot arm behind it follows with a part in its gripper."></video>
-<div><h1>UX/UI designer <em>and researcher</em></h1><a class="ul" href="#ways">See my work</a></div>
+<div><h1><a href="#research">Human–robot collaboration researcher</a> <a href="#design"><em>and UX/UI designer</em></a></h1><p class="lead">I study how people work with robots, then design what they see and hear.</p><a class="sig" id="sig" href="#ways"><svg viewBox="0 0 340 54" aria-hidden="true"><path d=""/></svg><span>See my work</span></a></div>
 <button id="hold" aria-label="Pause the film"></button></section>
-<section class="say"><p>I design interfaces for health and industrial products, and I test them with the people who use them.</p></section>
+<style>
+/* Dreamy, see-through band under the film */
+.film1>div,#hold{z-index:1}@media(prefers-color-scheme:light){.film1::after{content:"";position:absolute;inset:auto 0 0;height:clamp(90px,17vh,160px);background:linear-gradient(transparent,#EEF5EF);pointer-events:none}}
+.say{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(110px,15vw,210px);background:linear-gradient(light-dark(#EEF5EF,#24352D),var(--bg) 92%)}
+.say .au{position:absolute;inset:-12% -8%;z-index:-1;filter:blur(72px);-webkit-mask:linear-gradient(transparent 9%,#000 34%,#000 62%,transparent 96%);mask:linear-gradient(transparent 9%,#000 34%,#000 62%,transparent 96%)}
+.say .au i{position:absolute;border-radius:50%;animation:au 15s ease-in-out infinite alternate}
+.au i:nth-child(1){width:52%;height:78%;left:-4%;top:2%;background:light-dark(#B4E4CE,#2E6650)}.au i:nth-child(2){width:46%;height:74%;right:-2%;top:-8%;background:light-dark(#FFD6BF,#7A513F);animation-duration:19s;animation-delay:-6s}.au i:nth-child(3){width:38%;height:62%;left:32%;top:30%;background:light-dark(#DCD3F5,#4A4668);animation-duration:17s;animation-delay:-9s}.au i:nth-child(4){width:30%;height:50%;left:20%;top:-10%;background:light-dark(#C9E8F2,#2F5361);animation-duration:21s;animation-delay:-3s}
+@keyframes au{from{transform:translate3d(-7%,-5%,0) scale(.95)}to{transform:translate3d(9%,8%,0) scale(1.12)}}
+.say .orb{position:absolute;z-index:-1;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85) 0,rgba(255,255,255,.22) 17%,transparent 42%),radial-gradient(circle at 70% 78%,rgba(255,214,190,.5),transparent 46%),radial-gradient(circle,transparent 56%,rgba(255,255,255,.55) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 18px 50px rgba(110,150,130,.14);animation:orb 9s ease-in-out infinite alternate}
+.orb.a{width:clamp(80px,12vw,180px);aspect-ratio:1;left:7%;top:19%}.orb.b{width:clamp(44px,6vw,88px);aspect-ratio:1;right:11%;top:16%;animation-duration:7s;animation-delay:-3s}.orb.c{width:clamp(60px,9vw,136px);aspect-ratio:1;right:5%;bottom:13%;animation-duration:11s;animation-delay:-5s}.orb.d{width:clamp(22px,2.6vw,38px);aspect-ratio:1;left:23%;bottom:19%;animation-duration:6s;animation-delay:-2s}
+@keyframes orb{from{transform:translateY(12px)}to{transform:translateY(-18px)}}
+@media(prefers-color-scheme:dark){.say .orb{opacity:.35}.say .au{opacity:.6}}@media(max-width:640px){.orb.a{left:-6%;top:7%}.orb.b{top:9%}.orb.c{right:-5%;bottom:7%}.orb.d{bottom:12%}}
+</style>
+<section class="say"><div class="au" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="orb a" aria-hidden="true"></span><span class="orb b" aria-hidden="true"></span><span class="orb c" aria-hidden="true"></span><span class="orb d" aria-hidden="true"></span><p>From robot workstations to wheelchair apps, I start with the people who use them and design from what I find.</p></section>
 <section class="ways" id="ways">
-<a class="way" href="#design"><img class="p1" src="img/n-today.png" alt="Alba app: the next exercise starts in 12 minutes"><img class="p2" src="img/n-run.png" alt="Alba app: an exercise with a drawing and a countdown"><div><h2>Design</h2><span class="ul">See UX/UI work</span></div></a>
-<a class="way" href="#research"><video src="vid/hand.mp4" poster="vid/hand.jpg" muted loop playsinline preload="none" aria-label="A person guides a robot arm by hand in the lab"></video><div><h2>Research</h2><span class="ul">See the studies</span></div></a></section>
+<a class="way" href="#research"><video src="vid/hand.mp4" poster="vid/hand.jpg" muted loop playsinline preload="none" aria-label="A person guides a robot arm by hand in the lab"></video><div><h2>Research</h2><span class="ul">See the studies</span></div></a>
+<a class="way" href="#design"><img class="p1" src="img/n-today.png" alt="Alba app: the next exercise starts in 12 minutes"><img class="p2" src="img/n-run.png" alt="Alba app: an exercise with a drawing and a countdown"><div><h2>Design</h2><span class="ul">See UX/UI work</span></div></a></section>
 <section class="pick" id="work"><h2>Selected work</h2><div class="four">
 <a href="#alba"><span class="im"><img class="s" src="img/n-progress.png" alt=""></span><h3>Alba</h3><p>Pressure-relief app for wheelchair users</p></a>
 <a href="#robot"><span class="im"><img class="f" src="img/proto.jpg" alt="" style="object-position:58% 50%"></span><h3>Robot guidance</h3><p>Instructions as text, speech or both</p></a>
@@ -396,11 +416,21 @@ const follow=v=>{if(names[v])path=v;else if(v==='home'||v==='overview')path='';
  document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+(names[v]?v:path);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const a=document.querySelector('#v-'+v+' [data-next]');if(!a)return;let [h,t]=a.dataset.next.split('|');const o=order[path],i=o?o.indexOf(v):-1;
  if(i>=0){const n=o[i+1];h='#'+(n||path);t=n?'Next: '+label[n]:'Back to '+names[path]}a.setAttribute('href',h);a.textContent=t};
-let home=true;const bar=()=>document.body.classList.toggle('clear',home&&scrollY<innerHeight*.9-60);addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);
+let home=true;const bar=()=>document.body.classList.toggle('clear',home&&scrollY<document.querySelector('.film1>div').offsetTop-64);addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);
 const show=()=>{const h=location.hash.slice(1),v=h==='alba'||h==='robot'||h==='sniffer'||h==='seat'||h==='overview'||h==='design'||h==='research'||h==='illustration'?h:h==='try'||h==='interviews'||h==='summary'||h==='sketches'||h==='wireframes'?'alba':h==='studies'||h==='publications'||h.startsWith('r-')?'research':h.startsWith('p-')?'overview':'home';
  if(h==='contact'){$('#contact').scrollIntoView();return}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));follow(v);home=v==='home';bar();
  const t=(h==='work'||h==='ways'||h==='try'||h==='interviews'||h==='studies'||h==='publications'||h.startsWith('r-')||h==='about'||h==='sketches'||h==='wireframes'||h==='drawings'||h==='summary'||h.startsWith('p-'))&&document.getElementById(h);t?t.scrollIntoView():scrollTo(0,0);reveal()};
+/* The title signal: a heartbeat trace that settles into the button. Pointing at either half of the title plays it again. */
+{const sec=$('.film1'),a=$('#sig'),p=a.querySelector('path'),H=80,W=340,C=27,bw=172,bh=48,R=24;let m=calm?1:0,to=m,t0=performance.now(),run=0,timer=0;
+const beat=u=>{u=((u%1)+1)%1;const g=(c,w,h)=>h*Math.exp(-(((u-c)/w)**2));return g(.2,.035,4)-g(.335,.012,5)+g(.37,.014,23)-g(.41,.014,9)+g(.6,.05,6)};
+const box=k=>{const s=bw/2-R,q=Math.PI*R/2,tot=2*s+2*q;let d=k*tot;if(d<q){const f=d/R;return[-s-R*Math.cos(f),-Math.sin(f)*bh/2]}d-=q;if(d<2*s)return[-s+d,-bh/2];d-=2*s;const f=d/R;return[s+R*Math.sin(f),-Math.cos(f)*bh/2]};
+const draw=t=>{const e=m*m*(3-2*m);let s='';for(let i=0;i<2*H;i++){const top=i<=H,k=top?i/H:2-i/H,[bx,by]=box(k),wx=(k-.5)*(innerWidth<640?200:W),edge=Math.min(1,k*9,(1-k)*9),wy=-beat(k*2.4-t/1500)*edge;s+=(i?'L':'M')+(W/2+wx*(1-e)+bx*e).toFixed(1)+' '+(C+wy*(1-e)**3+(top?by:-by)*e).toFixed(1)}p.setAttribute('d',s+'Z');p.style.fillOpacity=Math.max(0,(m-.6)/.4);a.classList.toggle('on',m>.85)};
+const step=t=>{const dt=Math.min(t-t0,50);t0=t;m=to>m?Math.min(to,m+dt/900):Math.max(to,m-dt/600);draw(t);if(home&&(m<1||to<1))requestAnimationFrame(step);else run=0},go=v=>{to=v;if(!run){run=1;t0=performance.now();requestAnimationFrame(step)}};
+const mode=(v,c)=>{clearTimeout(timer);sec.classList.toggle('r',c==='r');sec.classList.toggle('d',c==='d');go(calm?1:v)};
+const intro=()=>{mode(0,'r');timer=setTimeout(()=>{mode(1,'d');timer=setTimeout(()=>mode(1),2600)},2600)};
+draw(0);if(!calm)intro();const[ra,da]=sec.querySelectorAll('h1 a');for(const[el,v,c]of[[ra,0,'r'],[da,1,'d']])for(const[on,off]of[['mouseenter','mouseleave'],['focus','blur']]){el.addEventListener(on,()=>mode(v,c));el.addEventListener(off,()=>mode(1))}
+addEventListener('hashchange',()=>{if(home&&!calm)mode(1)})}
 /* Black stars that twinkle where the mouse has been. Mouse only; off when the visitor prefers less motion. */
 if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const c=document.createElement('canvas'),x=c.getContext('2d');c.id='stars';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';document.body.append(c);
 let L=[],on=0,px=null,py=0,gap=0,dpr=1;const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr};fit();addEventListener('resize',fit);
