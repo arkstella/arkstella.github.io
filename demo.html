@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guidance in place</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,380..500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#181b1f);--ink:light-dark(#17202a,#eef0f2);--soft:light-dark(#566270,#a9b3bd);--line:light-dark(#d3d8dc,#3c434b);--blue:light-dark(#1457d9,#8fb4ff);--on:light-dark(#fff,#10151b);--part:light-dark(#1457d9,#7fa9ff);--scr:light-dark(#c0532f,#f08c66)}
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F3,#1B2420);--ink:light-dark(#2F3D37,#EEF2EC);--soft:light-dark(#55655D,#AEBDB4);--line:light-dark(#C3D1C7,#3D4C45);--blue:light-dark(#466A57,#A9D3BB);--on:light-dark(#fff,#1B2420);--part:light-dark(#466A57,#A9D3BB);--scr:light-dark(#C0532F,#F08C66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template:100% / minmax(0,1fr) 340px;overflow:hidden}#view{grid-area:1/1}aside{grid-area:1/2}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;display:grid;grid-template:100% / minmax(0,1fr) 340px;overflow:hidden}#view{grid-area:1/1}aside{grid-area:1/2}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #view{position:relative;background:#cfd4d6;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #dock{position:absolute;left:12px;right:12px;bottom:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 #dock button{border:0;border-radius:10px;padding:0 26px;min-height:54px;font-weight:600;font-size:18px;box-shadow:0 4px 16px #0003}
-#act{background:#1457d9;color:#fff}#act[data-c=green]{background:#0b7a2a}#act[data-c=red]{background:#c8201c}#act:disabled{background:#fff;color:#4a5561;cursor:default}#look{background:#fff;color:#17202a}#look[aria-pressed=true]{background:#17202a;color:#fff}
+#act{background:#466A57;color:#fff}#act[data-c=green]{background:#466A57}#act[data-c=red]{background:#c8201c}#act:disabled{background:#fff;color:#4a5561;cursor:default}#look{background:#fff;color:#17202a}#look[aria-pressed=true]{background:#17202a;color:#fff}
 #load{position:absolute;inset:0;display:grid;place-content:center;color:#17202a;padding:24px;text-align:center;background:#cfd4d6}
-aside{padding:26px 24px;overflow-y:auto;height:100%}h1{font-size:32px;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:18px;margin:26px 0 8px}p{margin:0 0 10px}
+aside{padding:26px 24px;overflow-y:auto;height:100%}h1{font:400 34px/1.08 Newsreader,Georgia,serif;margin:0 0 10px;letter-spacing:-.012em}h2{font-size:18px;margin:26px 0 8px}p{margin:0 0 10px}
 fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0;margin-bottom:6px}.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg label{flex:1;display:grid;place-items:center;min-height:44px;padding:4px 8px;text-align:center;line-height:1.2;cursor:pointer}.seg label+label{border-left:1px solid var(--line)}
 .seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(:checked){background:var(--blue);color:var(--on);font-weight:600}.seg label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:-5px}
@@ -35,6 +36,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0;mar
 <h2>Controls</h2>
 <p class="s">Drag the gripper, or use the arrow keys. Click the buttons on the interface and on the teach pendant, or press Enter for the next step. Space brings the guidance back at any time.</p>
 <div id="xr"></div>
+<p class="s">“Provide Metrics-Based Feedback” works after your first run. “Provide ChatGPT-Based Feedback” belongs to the study software and is not active here.</p>
 <p class="s">Concept prototype, December 2026. The interface and its prompts are recreated from a PhD study on robot guidance. The numbers are your own runs, not study data. The route changes with every run. On a flat screen the depth of the gripper is assisted; in a headset it moves freely. Arm and gripper models: MuJoCo Menagerie (<a href="arm-licenses.txt">licences</a>).</p>
 </aside>
 <script type="module">
