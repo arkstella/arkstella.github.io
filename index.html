@@ -438,7 +438,7 @@ const follow=v=>{if(names[v])path=v;else if(v==='home'||v==='overview')path='';
  document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+(names[v]?v:path);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const a=document.querySelector('#v-'+v+' [data-next]');if(!a)return;let [h,t]=a.dataset.next.split('|');const o=order[path],i=o?o.indexOf(v):-1;
  if(i>=0){const n=o[i+1];h='#'+(n||path);t=n?'Next: '+label[n]:'Back to '+names[path]}a.setAttribute('href',h);a.textContent=t};
-let home=true;const bar=()=>document.body.classList.toggle('clear',home&&scrollY<document.querySelector('.film1>div').offsetTop-64);addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);
+let home=true;const bar=()=>document.body.classList.toggle('clear',home&&scrollY<(innerWidth>999?12:document.querySelector('.film1>div').offsetTop-64));addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);
 const show=()=>{const h=location.hash.slice(1),v=h==='alba'||h==='robot'||h==='sniffer'||h==='seat'||h==='overview'||h==='design'||h==='research'||h==='illustration'?h:h==='try'||h==='interviews'||h==='summary'||h==='sketches'||h==='wireframes'?'alba':h==='studies'||h==='publications'||h.startsWith('r-')?'research':h.startsWith('p-')?'overview':'home';
  if(h==='contact'){$('#contact').scrollIntoView();return}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));follow(v);home=v==='home';bar();
