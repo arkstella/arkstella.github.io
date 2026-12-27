@@ -146,17 +146,19 @@ const tabs={today:'today',swap:'today',progress:'progress',plan:'plan',journal:'
 const draw=()=>{const m=app.querySelector('main'),y=m&&prev===S.v?m.scrollTop:0,t=tabs[S.v];
 app.innerHTML=`<main class="${prev===S.v?'':'new'}">${V[S.v]()}</main>`+(t?`<nav aria-label="App">${Object.keys(I).map(k=>`<button data-a="go" data-k="${k}" ${t===k?'aria-current="page"':''}>${ico(k)}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</nav>`:'');
 app.querySelector('main').scrollTop=y;if(prev&&prev!==S.v)app.querySelector('h1').focus({preventScroll:true});prev=S.v};
-const run=()=>{S.v='run';draw();const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
-tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.snz=0;S.v='done';return draw()}
+const say=(e,d)=>{if(parent!==window)parent.postMessage({alba:e,...d},location.origin)};
+const run=()=>{S.v='run';draw();say('start',{p:EX[S.day[cur()][1]].p,n:EX[S.day[cur()][1]].n});const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
+tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.snz=0;S.v='done';say('done',{n:S.day.filter(x=>x[2]).length});return draw()}
 document.getElementById('left').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;app.querySelectorAll('#rs i').forEach((e,i)=>e.classList.toggle('on',(180-s)/15>i))},location.hash==='#demo'?70:1000)};
 app.addEventListener('input',e=>{if(e.target.id==='note')S.note=e.target.value});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,a=b.dataset.a;
 if(a==='size'){document.documentElement.classList.toggle('big');return}
 if(a==='start')return run();
-if(a==='stop'){clearInterval(tick0);S.v='today'}
+if(a==='stop'){clearInterval(tick0);S.v='today';say('stop')}if(a==='snz')say('snooze');if(a==='send')say('send');
 if(a==='go'){if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}if(a==='snz')S.snz=1;if(a==='unsnz')S.snz=0;
 if(a==='pick'){S.day[cur()][1]=k;S.v='today'}if(a==='per')S.per=k;if(a==='d')S.d=+k;if(a==='send')S.sent=1;if(a==='where')S.where=k;if(a==='pain')S.pain=k;if(a==='tell')S.tell=!S.tell;
-if(a==='save'){S.log.unshift({t:'Today',a:S.q?'Question for my therapist':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
+if(a==='save'){say('save',{shared:S.tell,q:!!S.q,a:S.q?'Question':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note});S.log.unshift({t:'Today',a:S.q?'Question for my therapist':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
 draw();const f=[...app.querySelectorAll('[data-a]')].find(x=>x.dataset.a===a&&x.dataset.k===k);if(f&&!['go','pick','save','stop'].includes(a))f.focus({preventScroll:true})});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||!V[e.data.albaGo])return;clearInterval(tick0);S.q=false;S.tell=false;S.v=e.data.albaGo;draw()});
 draw();
 }</script></body></html>
