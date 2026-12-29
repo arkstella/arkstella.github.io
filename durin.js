@@ -64,7 +64,7 @@ if(m.al>0){gl.uniform1f(uS,mask?1:0);gl.uniform1f(uA,m.al);gl.bindBuffer(gl.ARRA
 const spring=(vel,dt)=>{const push=-vel*.32;S.v1+=((push-S.h1)*95-S.v1*9)*dt;S.h1+=S.v1*dt;S.v2+=((push-S.h2)*48-S.v2*5.5)*dt;S.h2+=S.v2*dt;S.h1=cl(S.h1,-1.3,1.3);S.h2=cl(S.h2,-1.3,1.3)};
 const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3),w=Math.round(r.width*d),h=Math.round(r.height*d);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}};
 /* what he feels: a click shows the next face, the cursor close to him makes him smile, now and then he smiles by himself */
-const SEQ=['happy','wink','surprised','shy','angry','sad','sleepy','smirk'],F={...Z},KEYS=Object.keys(Z);
+const SEQ=['shy','angry','sad','smirk'],F={...Z},KEYS=Object.keys(Z);
 let last=-9,next=2,bl=-9,gx=0,gy=0,gt=0,near=0,ns=3,si=0,face='',fu=0,lx=0,lrz=0;
 const G={x:0,y:0,px:0,py:0};
 const step=(t,dt)=>{if(t-last>5){near=0;if(t>gt){gt=t+2+Math.random()*3;gx=(Math.random()-.5)*1.3;gy=(Math.random()-.5)*.8}S.tx=gx;S.ty=gy}
