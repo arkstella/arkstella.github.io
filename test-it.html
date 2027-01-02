@@ -33,17 +33,18 @@ let P=null,cur=null;
 const page=(h,zh)=>{s.className=zh?'zh':'';s.lang=zh?'zh':'it';s.innerHTML=h;scrollTo(0,0);s.querySelector('h1')?.setAttribute('tabindex','-1');s.querySelector('h1')?.focus({preventScroll:true})};
 const on=(sel,f)=>s.querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>f(b,i));
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2):null};
-const real=()=>D.filter(p=>!p.pilot&&p.end),code=p=>p.pilot?'试测':'P'+(D.filter(x=>!x.pilot).indexOf(p)+1);
+/* UI = version of the app under test. Results from an older version stay visible, but do not count */
+const UI=2,now=p=>(p.ui||1)===UI,real=()=>D.filter(p=>!p.pilot&&p.end&&now(p)),code=p=>p.pilot?'试测':(now(p)?'P':'旧版 P')+(D.filter(x=>!x.pilot&&now(x)===now(p)).indexOf(p)+1);
 /* ---- For the person who runs the test (Chinese) ---- */
 const home=()=>{P=null;const R=real();page(`<h1>Alba 意大利语测试</h1>${saved?'':'<p class="warn">这个浏览器不能保存数据，可能开了无痕模式。请换成普通窗口再测。</p>'}
 <p>选好类型后点开始，把手机递给对方。后面的页面全是意大利语，会自动计时。</p>
 <label for="ty">对方是谁（对方愿意说才选）</label><select id="ty"><option value="">不说</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select>
 <div class="two"><button class="b" id="go">开始</button><button class="b o" id="pi">试测（不计入）</button></div>
 ${R.length?`<h2>结果，${R.length} 人</h2><div class="card"><table><tr><th>任务</th><th>独立</th><th>提示后</th><th>没完成</th><th>秒</th><th>难易</th></tr>${T.map((t,i)=>{const x=R.map(p=>p.tasks[i]).filter(Boolean);return`<tr><td>${t.zh}</td>${RES.map(r=>`<td>${x.filter(y=>y.res===r).length}</td>`).join('')}<td>${med(x.filter(y=>y.res!=='没完成').map(y=>y.sec))??'–'}</td><td>${med(x.map(y=>y.ease))??'–'}</td></tr>`}).join('')}</table><p class="g">秒和难易是中位数。难易 1 最难，7 最容易。</p></div>`:''}
-${D.length?`<h2>每次测试</h2>${D.map((p,i)=>`<div class="card"><b>${code(p)} · ${esc(p.type||'未说明')}</b><span class="g">${esc(p.date)}${p.end?'':'，没有做完'}</span><div class="two"><button class="b o sm" data-see="${i}">查看和修改</button><button class="b o sm" data-del="${i}">删除</button></div></div>`).join('')}
+${D.length?`<h2>每次测试</h2>${D.map((p,i)=>`<div class="card"><b>${code(p)} · ${esc(p.type||'未说明')}</b><span class="g">${esc(p.date)}${p.end?'':'，没有做完'}${now(p)?'':'，旧版界面，不计入结果'}</span><div class="two"><button class="b o sm" data-see="${i}">查看和修改</button><button class="b o sm" data-del="${i}">删除</button></div></div>`).join('')}
 <h2>导出</h2><button class="b o" data-c="all">复制全部结果，发给 Claude</button><button class="b o" data-c="rec">复制到记录表的“记录”页（贴在 A2）</button><button class="b o" data-c="par">复制到记录表的“参与者”页（贴在 A2）</button><p class="g" id="msg" role="status"></p><textarea id="out" hidden readonly aria-label="导出的文字"></textarea>`:''}
 <p class="g">数据只存在这台手机的这个浏览器里，不会上传。清除浏览记录会丢失，测完请当天导出。</p>`,1);
-const begin=pilot=>{P={pilot,type:$('ty').value,date:new Date().toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'}),fig:[],tasks:[],aa:false,end:false};consent()};
+const begin=pilot=>{P={ui:UI,pilot,type:$('ty').value,date:new Date().toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'}),fig:[],tasks:[],aa:false,end:false};consent()};
 $('go').onclick=()=>begin(false);$('pi').onclick=()=>begin(true);on('[data-see]',b=>see(D[b.dataset.see]));
 on('[data-del]',b=>{if(b.dataset.sure){D.splice(b.dataset.del,1);save();home()}else{b.dataset.sure=1;b.textContent='再点一次确认删除'}});
 on('[data-c]',async b=>{const t=out(b.dataset.c);try{await navigator.clipboard.writeText(t);$('msg').textContent='已复制。'}catch{const o=$('out');o.hidden=false;o.value=t;o.focus();o.select();$('msg').textContent='不能自动复制，请长按下面的文字复制。'}})};
@@ -72,7 +73,7 @@ const time=()=>cur.ms+(cur.t0==null?0:performance.now()-cur.t0);
 document.addEventListener('visibilitychange',()=>{if(!cur||cur.ended)return;if(document.hidden){cur.ms=time();cur.t0=null}else cur.t0=performance.now()});
 $('help').onclick=()=>{if(!cur||cur.ended)return;cur.help=true;$('hint').textContent=T[cur.i].h;$('hint').hidden=false;$('help').disabled=true};$('quit').onclick=()=>finish(false);
 const finish=ok=>{const c=cur;if(!c||c.ended)return;c.ended=true;const ms=ok&&c.last!=null?c.last:time();P.tasks[c.i]={res:!ok?RES[2]:c.help?RES[1]:RES[0],sec:Math.round(ms/1000),help:c.help,wrong:c.wrong,miss:c.miss,ease:null};save();setTimeout(()=>{$('run').classList.remove('on');if(!ok)$('f').contentWindow.postMessage({show:'today'},location.origin);ease(c.i)},ok?1300:0)};
-const ZH={today:'Oggi',progress:'Progressi',plan:'Piano',journal:'Diario',snz:'Rimanda',unsnz:'Annulla rinvio',swap:'Cambia',start:'Inizia ora',stop:'Interrompi',add:'nota',ask:'domanda',pick:'esercizio',per:'Settimana/Mese',d:'giorno',send:'Invia rapporto'};
+const ZH={today:'Oggi',progress:'Progressi',plan:'Piano',journal:'Diario',snz:'Rimanda',swap:'Cambia',start:'Inizia ora',stop:'Interrompi',add:'nota',ask:'domanda',pick:'esercizio',per:'Settimana/Mese',d:'giorno',send:'Invia rapporto'};
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('f').contentWindow||!e.data?.alba||!cur||cur.ended)return;const m=e.data.alba,t=T[cur.i];if(m.a==='size'){P.aa=true;return}if(m.miss){cur.miss++;return}
 if(cur.i===0&&m.a==='start')cur.last=time();if(t.ok(m))return finish(true);if(m.a&&!t.good(m))cur.wrong.push(ZH[m.k]||ZH[m.a]||m.a)});
 const ease=i=>{page(`<h1>Quanto è stato facile?</h1><div class="seven">${[1,2,3,4,5,6,7].map(n=>`<button class="b o" data-x="${n}">${n}</button>`).join('')}</div><div class="ends"><span>1, molto difficile</span><span>7, molto facile</span></div>`);on('[data-x]',b=>{P.tasks[i].ease=+b.dataset.x;save();i<2?task(i+1):last()})};

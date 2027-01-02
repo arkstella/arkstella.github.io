@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>Alba, prototipo in italiano</title><meta name="robots" content="noindex">
+<html lang="it"><head><meta charset="utf-8"><title>Alba, prototipo in italiano</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* COLOURS: change these. --main = buttons, cards, bars. --k = text and lines. --sig = mark for the therapist */
-:root{color-scheme:light;--main:#789C89;--k:#35443D;--g:#5C6B63;--l:#E2E9E3;--f:#EFF3EF;--sig:#A65342;--paper:#F6F7F3;--sage-soft:#E6EFE8;--sage-deep:#466A57}
+:root{color-scheme:light;--main:#789C89;--k:#35443D;--g:#5C6B63;--l:#E2E9E3;--f:#EFF3EF;--sig:#A65342;--paper:#F6F7F3;--sage-soft:#E6EFE8;--sage-deep:#466A57;--sun:#F7A900;--edge:#7F9587}
 html{font-size:16px}html.big{font-size:18.5px}*{box-sizing:border-box;min-width:0}
 html,body{height:100%}body{margin:0;background:#fff;color:var(--k);font:1.125rem/1.4 "Albert Sans",system-ui,sans-serif}
 #app{height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;background:#fff}
@@ -98,6 +98,29 @@ textarea:focus{outline:3px solid #C9DDCE;outline-offset:2px;border-color:var(--m
 .inv :focus-visible{outline-color:#527663}
 @media (max-width:360px){main{padding-left:16px;padding-right:16px}.card{padding:17px}.card .big{font-size:2.7rem}.chips button{padding-left:11px;padding-right:11px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* The helper. She fills the screen when it is time to move, so she cannot be missed. */
+.call{display:flex;flex-direction:column;min-height:100%;text-align:center}.call h1{font-size:2.15rem}.call .when{font-weight:650;color:var(--sage-deep);margin-bottom:4px}
+.stage{position:relative;flex:1 1 200px;min-height:170px;margin:14px 0 0;display:grid;place-items:end center}
+.stage::before{content:"";position:absolute;left:50%;bottom:0;height:min(100%,280px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#BFD9C8;transition:background .4s}.stage.worry::before{background:#EBDDC2}.stage.sad::before{background:#E9C6B2}
+.alma{position:absolute;left:50%;bottom:0;height:min(96%,290px);transform:translateX(-47%);overflow:visible}
+.bub{position:relative;background:#fff;border:1px solid var(--l);border-radius:20px;padding:15px 17px;font-size:1.18rem;line-height:1.36;font-weight:600;box-shadow:0 5px 18px rgba(53,68,61,.07)}.bub::before{content:"";position:absolute;left:50%;top:-8px;width:15px;height:15px;background:#fff;border:solid var(--l);border-width:1px 0 0 1px;transform:translateX(-50%) rotate(45deg)}
+.call .end{display:grid;gap:10px;padding-top:16px}.call .bub{margin-top:14px}.call .wait{height:9px;border-radius:8px;background:#E2E9E3;overflow:hidden;margin-top:14px}.wait i{display:block;height:100%;background:var(--main);transform-origin:0 50%;animation:wait var(--w) linear both!important}@keyframes wait{from{transform:scaleX(0)}}
+.alma-arm{transform-box:fill-box;transform-origin:10% 95%;animation:wave .5s ease-in-out 5 alternate}@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.buzz{animation:buzz .42s linear 3}@keyframes buzz{0%,60%,100%{transform:none}10%,30%,50%{transform:translateX(-5px)}20%,40%{transform:translateX(5px)}}
+@media(max-height:620px){.call h1{font-size:1.7rem}.stage{min-height:130px}.bub{font-size:1.05rem;padding:11px 14px}}
+/* Yellow comes back from the 2022 design. It means one thing: time to move. --sun = that yellow, --edge = edge of controls */
+.hero{position:relative;flex:1 1 300px;min-height:190px;margin:-24px -20px 20px;overflow:hidden;border-radius:0 0 30px 30px;background:var(--sun);transition:background .4s}
+.hero::before{content:"";position:absolute;left:50%;bottom:20px;width:max(112%,470px);aspect-ratio:1;transform:translateX(-47%);border-radius:50%;background:var(--paper)}
+.hero.soft{background:#FFD98A}.hero.sad{background:#E3A78B}.hero.green{background:var(--sage-deep)}.hero.sage{background:var(--main)}.hero.mint{background:#B5D2BF}
+.hero img{position:absolute;left:50%;bottom:9px;width:88%;height:calc(100% - 26px);object-fit:contain;object-position:50% 100%;transform:translateX(-50%)}
+.hero .alma{height:calc(100% - 34px);max-width:88%;bottom:20px;transform:translateX(-50%)}.hero .aa{position:absolute;right:20px;top:24px;z-index:1}
+.ob h1,.ob p{text-align:left}.ob .say{margin-top:10px;font-size:1.25rem;line-height:1.4}
+.dots{display:flex;gap:8px;margin-top:20px}.dots i{width:10px;height:10px;border-radius:5px;background:#C5D0C7}.dots i.on{width:28px;background:var(--sage-deep)}
+.due{display:inline-block;background:var(--sun);color:#2F3D37;border-radius:10px;padding:3px 11px;margin-bottom:8px;font-weight:700}.seg i.now{background:var(--sun)}
+.b.o,.chips button,textarea,.sw,.aa,.tog{border-color:var(--edge)}.no{border-color:var(--edge)}.chips [aria-pressed=true]{border-color:var(--sage-deep)}.sw::after{background:var(--edge)}.tell[aria-pressed=true] .sw{background:var(--sage-deep);border-color:var(--sage-deep)}
+.tog button{min-height:44px}:focus-visible{outline-color:var(--sage-deep)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:620px){.hero{flex-basis:170px;min-height:150px}}
 </style></head><body><div id="app"></div>
 <script>{
 const EX={recline:{n:'Reclinare lo schienale',p:[0,-42,0,-34],s:'Abbassi lo schienale e lasci salire il poggiagambe. Tenga la testa appoggiata.'},
@@ -111,32 +134,61 @@ return `<svg class="ch" viewBox="0 0 240 200" ${w?`style="width:${w}px;flex:none
 <g data-j="1" ${r(p[1],90,120)}><path d="M84 126L76 46" stroke="${c}" stroke-width="9"/><path d="M74 38v-14" stroke="${c}" stroke-width="13"/>
 <g data-j="2" ${r(p[2],96,110)}><path d="M97 108L93 62" stroke="${a}" stroke-width="22"/><circle cx="96" cy="28" r="15" fill="${a}"/><path d="M96 64l14 28 22 2" stroke="${'var(--cb)'}" stroke-width="15"/><path d="M96 64l14 28 22 2" stroke="${a}" stroke-width="9"/></g></g>
 <path d="M98 110h50" stroke="${a}" stroke-width="16"/></g></svg>`};
+/* Alba's helper: redrawn from the 2022 character. m = call | ok | worry | sad | happy */
+const ALBA=m=>{const k='#2F3D37',s='#F7A900',c='#FFFDF8',sad=m==='sad',wo=m==='worry',up=m==='call'||m==='happy',
+face={call:'M243 281q24 17 48-2',happy:'M240 277q27 30 54-2z',ok:'M248 284q19 9 38-1',worry:'M250 288q17-4 33 0',sad:'M247 296q19-17 39-1'}[m],
+eye={call:'M236 252v7M297 255v7',happy:'M228 257q8-10 16 0M289 260q8-10 16 0',ok:'M236 252v7M297 255v7',worry:'M236 254v7M297 257v7',sad:'M229 257q7 7 15 3M290 262q8 4 15-3'}[m],
+brow=sad?'M226 243l15-8M307 247l-14-9':wo?'M227 240l14-4M306 244l-13-5':'',hd=sad?'rotate(-7 270 330) translate(-4 8)':wo?'rotate(-3 270 330)':up?'rotate(3 270 330)':'';
+return `<svg class="alma alma-${m}" viewBox="70 66 456 494" aria-hidden="true" fill="none" stroke="${k}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<g transform="${hd}"><path fill="${k}" d="M163 180C150 235 165 250 143 268C122 290 143 312 121 342C103 368 126 388 103 442C128 446 150 430 163 412C186 408 206 392 214 372L330 372C346 380 352 398 372 414C392 440 396 470 420 486C440 462 430 448 442 430C444 402 418 396 424 364C426 334 398 326 392 296C388 270 372 262 378 215Z"/></g>
+${up?`<g class="alma-arm"><path d="M380 470C450 470 470 410 462 352" stroke-width="58"/><path d="M380 470C450 470 470 410 462 352" stroke="${c}" stroke-width="41"/><path fill="${c}" transform="translate(6 0)" d="M434 344c-14-16-24-32-14-38 8-5 14 6 20 14-6-20-10-44 2-46 10-2 12 18 16 34 0-18 2-40 13-38 11 1 8 22 7 40 5-12 11-26 20-21 10 6-2 32-8 56z" stroke-width="8"/></g>`:''}
+<path fill="${c}" d="M250 322v44l-52 18C140 402 112 460 104 562H416C414 470 404 404 366 386L304 364v-46z"/>
+<path fill="${s}" stroke="none" d="M250 322v44l-40 14c-60 24-84 86-90 178h26c4-90 22-140 66-162l58-40 34-28zM214 492l66 70h-44z"/>
+<path fill="${c}" d="M250 366q32 34 66 0"/><path d="M284 390v172"/>
+<path fill="${c}" d="M222 368L164 428l58 24-22 24 84 86M318 368c36 18 52 30 60 40l-38 26 38 24c-46 26-76 62-94 104"/>
+<path fill="${c}" d="M138 494l58-10c5 38-4 58-26 58s-32-20-32-48z"/>
+<g class="alma-sun" stroke="#F7A900" stroke-width="7"><circle cx="352" cy="522" r="12" fill="#F7A900"/><path d="M352 496v-9M352 557v-9M326 522h-9M387 522h-9M334 504l-6-6M376 546l-6-6M334 540l-6 6M376 498l-6 6"/></g>
+<g transform="${hd}"><path fill="${c}" d="M176 236c-24-10-30 30-6 40M368 226c26-10 30 34 4 44"/>
+<path fill="${c}" d="M206 178H338C346 262 336 304 294 322C258 332 208 306 203 236Z"/>
+<path fill="${s}" stroke="none" d="M207 226L206 262C214 292 232 312 250 318L228 280Z"/>
+<path fill="${k}" d="M163 250C140 150 196 92 262 92C336 92 386 150 376 252C362 262 352 256 344 236L340 222C292 222 246 208 212 184C204 214 208 236 196 262C184 272 170 268 163 250Z"/>
+<path d="M266 246l1 22" stroke-width="7"/><path d="${eye}" stroke-width="8"/><path d="${brow}" stroke-width="7"/><path d="${face}" stroke-width="8" ${m==='happy'?`fill="${k}"`:''}/>
+<g stroke="#F6F7F3" stroke-width="6"><path d="M180 296c-16 18 4 32-12 50s2 24-14 42M206 316c-10 14 6 22-4 38M362 292c14 16-2 28 14 46s0 24 20 42M340 318c10 12-4 20 8 34"/></g></g>
+</svg>`};
 const I={today:'<path d="M4 12 14 4l10 8v12H4z"/>',progress:'<path d="M5 24V14M14 24V5M23 24v-7"/>',plan:'<path d="M6 4h16v20H6zM10 10h8M10 15h8"/>',journal:'<path d="M5 23l1-5L19 5l4 4L10 22z"/>'};
 const ico=k=>`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${I[k]}</svg>`;
-const tick='<span class="ok"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></span>';
+const tick='<span class="ok"><span class="vh">fatto</span><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></span>';
 const WK=[['L','Lunedì',5],['M','Martedì',5],['M','Mercoledì',4],['G','Giovedì',2],['V','Venerdì',5],['S','Sabato',3],['D','Domenica',5]];
-const S={v:'hello',day:[['10:00','lean',1],['11:00','recline',1],['12:00','recline',0],['13:00','tilt',0],['14:00','lean',0]],snz:0,wasS:0,per:'week',d:4,sent:0,where:'Glutei',pain:'Lieve',note:'',tell:false,
+const S={v:'hello',ob:0,sn:0,day:[['10:00','lean',1],['11:00','recline',1],['12:00','recline',0],['13:00','tilt',0],['14:00','lean',0]],per:'week',d:4,sent:0,where:'Glutei',pain:'Lieve',note:'',tell:false,
 log:[{t:'Mer 25 maggio',a:'Glutei, dolore lieve',b:'Dopo il pomeriggio fuori casa.',u:0},{t:'Lun 23 maggio',a:'Domanda per il terapista',b:'Posso piegarmi in avanti più spesso quando sono alla scrivania?',u:1}]};
-const app=document.getElementById('app');let tick0=0,prev='';
+const app=document.getElementById('app');let tick0=0,back=0,prev='';const WAIT=4500;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cur=()=>S.day.findIndex(x=>!x[2]);
 const hd=(t,s)=>`<div class="hd"><div><h1 tabindex="-1">${t}</h1><p class="g" style="margin-top:5px">${s}</p></div><button class="aa" data-a="size" aria-label="Cambia la dimensione del testo">Aa</button></div>`;
+/* what she says: first call, then after one, two and three snoozes */
+const MOOD=['call','worry','sad','sad'],ASK=[n=>`Salve Giovanni! Vuole ${n} per 3 minuti?`,()=>'Rieccomi. È un momento migliore?',()=>'Ha già rimandato due volte. È nella stessa posizione da un po’.',()=>'Per questa volta non chiedo più. Spero che trovi comunque un momento.'],
+LATER=[,'Capisco, ora non è un buon momento. Torno tra 10 minuti.','Va bene, altri 10 minuti. Ma per favore non se ne dimentichi.','Oh. Di nuovo? Riprovo un’ultima volta tra 10 minuti.'];
+/* the four people are my own drawings from the 2022 onboarding, traced and recoloured */
+const OB=[['green','Salve, Giovanni','Alba Le dice quando cambiare posizione e Le mostra come.'],['','Un promemoria gentile','La chiama quando è ora di muoversi. Può iniziare o rimandare.'],['sage','Il Suo piano','Lo ha preparato il Suo terapista. Può muoversi con i Suoi tempi.'],['mint','Annoti come si sente','Un breve diario per Lei. Decide Lei quali note vede il terapista.']];
+const hero=(c,m)=>`<div class="hero ${c}">${ALBA(m)}</div>`,BG={call:'',ok:'',happy:'',worry:'soft',sad:'sad'};
 const V={
-hello:()=>`<div class="full">${hd('Salve, Giovanni','Le diamo il benvenuto in Alba')}<div style="margin:10px 0">${chair([-14,0,0,0])}</div><p style="font-size:1.45rem;line-height:1.25;font-weight:600">Alba Le dice quando cambiare posizione e Le mostra come.</p><p class="g" style="margin-top:12px">Il terapista ha preparato il Suo piano. Può muoversi con i Suoi tempi.</p><div class="end"><button class="b" data-a="go" data-k="today">Mostra la giornata</button></div></div>`,
+ring:()=>{const c=cur();if(c<0)return V.today();const e=EX[S.day[c][1]],m=MOOD[S.sn];return `<div class="call">${hero(BG[m],m)}<p class="when">${S.day[c][0]}</p><h1 tabindex="-1">È ora di muoversi</h1><p class="bub">${ASK[S.sn]({recline:'reclinare lo schienale',lean:'piegarsi in avanti',tilt:'inclinare la sedia'}[S.day[c][1]])}</p><div class="end"><button class="b" data-a="start">Inizia ora</button>${S.sn<3?'<button class="b o" data-a="snz">Rimanda di 10 minuti</button>':'<button class="b o" data-a="go" data-k="today">Non questa volta</button>'}</div></div>`},
+wait:()=>{const m=['','ok','worry','sad'][S.sn];return `<div class="call">${hero(BG[m],m)}<p class="when">Rimandato</p><h1 tabindex="-1">10 minuti</h1><p class="bub">${LATER[S.sn]}</p><div class="wait" style="--w:${WAIT}ms"><i></i></div><div class="end"><button class="b o" data-a="start">Posso iniziare ora</button></div></div>`},
+hello:()=>{const o=OB[S.ob],last=S.ob===OB.length-1;return `<div class="call ob"><div class="hero ${o[0]}"><img src="img/al-ob${S.ob+1}${S.ob?'':'-it'}.svg" alt=""><button class="aa" data-a="size" aria-label="Cambia la dimensione del testo">Aa</button></div><h1 tabindex="-1">${o[1]}</h1><p class="say">${o[2]}</p><div class="dots" role="img" aria-label="Passo ${S.ob+1} di ${OB.length}">${OB.map((x,i)=>`<i class="${i===S.ob?'on':''}"></i>`).join('')}</div><div class="end">${last?'<button class="b" data-a="go" data-k="today">Mostra la giornata</button><button class="b o" data-a="ob" data-k="-1">Indietro</button>':'<button class="b" data-a="ob" data-k="1">Avanti</button><button class="b o" data-a="go" data-k="today">Salta</button>'}</div></div>`},
 today:()=>{const c=cur(),n=S.day.filter(x=>x[2]).length;let k;
 if(c<0)k=`<div class="card inv"><p class="big" style="font-size:2.6rem">Tutto fatto</p><p style="margin-top:10px">Ha completato il piano di oggi. Il prossimo esercizio è domani alle 10:00.</p></div>`;
-else{const e=EX[S.day[c][1]];k=`<div class="card ${S.snz?'':'inv'}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><p style="font-weight:600">${S.snz?'Rimandato di':'Prossimo tra'}</p><p class="big">${S.snz?'10':'12'}<span style="font-size:1.4rem;letter-spacing:0"> min</span></p></div>${chair(e.p,!S.snz,142)}</div>
-<p style="font-size:1.5rem;font-weight:700;margin:8px 0 ${S.snz?4:14}px">${e.n}</p>${S.snz?'<p style="margin-bottom:14px">Va bene. Inizi quando vuole. Può rimandare una volta per ogni esercizio.</p>':''}
-<button class="b ${S.snz?'':'w'}" data-a="start">Inizia ora</button><div class="pair">${S.snz?'<button class="b o" data-a="unsnz">Annulla rinvio</button>':'<button class="b o" data-a="snz">Rimanda</button>'}<button class="b o" data-a="go" data-k="swap">Cambia</button></div></div>`}
-return hd('Oggi','Giovedì 26 maggio')+k+`<h2>${n} di 5 fatti</h2><div class="seg">${S.day.map(x=>`<i class="${x[2]?'on':''}"></i>`).join('')}</div><div style="margin-top:10px">${S.day.map((x,i)=>i===c?'':`<div class="row"><span class="tm">${x[0]}</span><b>${EX[x[1]].n}</b>${x[2]?tick:'<span class="ok no"></span>'}</div>`).join('')}</div>`},
-swap:()=>hd('Scelga un esercizio','Il terapista permette questi tre')+Object.keys(EX).map(k=>`<button class="row" data-a="pick" data-k="${k}">${chair(EX[k].p,0,112)}<b>${EX[k].n}</b>${S.day[cur()][1]===k?tick:'<span class="ok no"></span>'}</button>`).join('')+'<button class="b o" style="margin-top:22px" data-a="go" data-k="today">Indietro</button>',
+else{const e=EX[S.day[c][1]];k=`<div class="card inv"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><p class="due">Prossimo tra</p><p class="big">12<span style="font-size:1.4rem;letter-spacing:0"> min</span></p></div>${chair(e.p,1,142)}</div>
+<p style="font-size:1.5rem;font-weight:700;margin:8px 0 14px">${e.n}</p>
+<button class="b w" data-a="start">Inizia ora</button><div class="pair">${S.sn<3?'<button class="b o" data-a="snz">Rimanda</button>':''}<button class="b o" data-a="go" data-k="swap">Cambia</button></div></div>`}
+return hd('Oggi','Giovedì 26 maggio')+k+`<h2>${n} di 5 fatti</h2><div class="seg">${S.day.map((x,i)=>`<i class="${x[2]?'on':i===c?'now':''}"></i>`).join('')}</div><div style="margin-top:10px">${S.day.map((x,i)=>i===c?'':`<div class="row"><span class="tm">${x[0]}</span><b>${EX[x[1]].n}</b>${x[2]?tick:'<span class="ok no"><span class="vh">da fare</span></span>'}</div>`).join('')}</div>`},
+swap:()=>hd('Scelga un esercizio','Il terapista permette questi tre')+Object.keys(EX).map(k=>`<button class="row" data-a="pick" data-k="${k}">${chair(EX[k].p,0,112)}<b>${EX[k].n}</b>${S.day[cur()][1]===k?tick.replace('>fatto<','>scelto<'):'<span class="ok no"></span>'}</button>`).join('')+'<button class="b o" style="margin-top:22px" data-a="go" data-k="today">Indietro</button>',
 run:()=>{const e=EX[S.day[cur()][1]];return `<div class="full"><h1 tabindex="-1">${e.n}</h1><p style="margin-top:10px">${e.s}</p><div style="margin:auto 0" id="fig">${chair([0,0,0,0])}</div><p id="left" aria-live="off" style="font-size:4.6rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">3:00</p><div class="seg" id="rs">${'<i></i>'.repeat(12)}</div><div class="end"><button class="b o" data-a="stop">Interrompi</button></div></div>`},
-done:()=>{const n=S.day.filter(x=>x[2]).length,c=cur();return `<div class="full"><h1 tabindex="-1" style="font-size:3rem">Ben fatto</h1><p style="margin-top:12px;font-size:1.35rem">${n} di 5 per oggi.${c>=0?` Il prossimo è alle ${S.day[c][0]}.`:''}</p><div style="margin:auto 0">${chair([0,0,0,0])}</div><div class="end"><button class="b" data-a="go" data-k="today">Torna a oggi</button><button class="b o" data-a="go" data-k="add">Registri come si sente</button></div></div>`},
+done:()=>{const n=S.day.filter(x=>x[2]).length,c=cur();return `<div class="call">${hero('','happy')}<h1 tabindex="-1" style="font-size:2.7rem">Ben fatto</h1><p style="margin-top:8px;font-size:1.25rem">${n} di 5 per oggi.${c>=0?` Il prossimo è alle ${S.day[c][0]}.`:''}</p><div class="end"><button class="b" data-a="go" data-k="today">Torna a oggi</button><button class="b o" data-a="go" data-k="add">Registri come si sente</button></div></div>`},
 progress:()=>{const w=S.per==='week',d=WK[S.d],full=WK.filter(x=>x[2]===5).length,m=[...'1101101111011110110111011'];
 return hd('Progressi',w?'Dal 16 al 22 maggio':'Dal 1° al 25 maggio')+`<div class="tog"><button data-a="per" data-k="week" aria-pressed="${w}">Settimana</button><button data-a="per" data-k="month" aria-pressed="${!w}">Mese</button></div>`+(w?`<p style="font-size:1.6rem;font-weight:700;margin-top:22px;line-height:1.2">Ha completato tutti gli esercizi in ${full} giorni su 7</p><div class="bars">${WK.map((x,i)=>`<button data-a="d" data-k="${i}" aria-pressed="${S.d===i}" aria-label="${x[1]}, ${x[2]} su 5"><span><i style="height:${x[2]*20}%"></i></span>${x[0]}</button>`).join('')}</div><p style="margin-top:14px"><b>${d[1]}</b>, ${d[2]} esercizi su 5</p>`
 :`<p style="font-size:1.6rem;font-weight:700;margin-top:22px;line-height:1.2">Ha completato tutti gli esercizi in ${m.filter(x=>x==='1').length} giorni su 25</p><div class="cal"><span style="grid-column:span 6"></span>${m.map((x,i)=>`<i class="${x==='1'?'y':''}">${i+1}</i>`).join('')}</div>`)
 +`<h2>Appuntamento il 2 giugno</h2><p class="g" style="margin-bottom:14px">Il terapista può vedere quali posizioni ha fatto.</p>${S.sent?`<div class="row" style="border:0;padding:8px 0">${tick}<b>Rapporto inviato</b></div>`:'<button class="b" data-a="send">Invia il mio rapporto</button>'}`},
-plan:()=>hd('Piano','Deciso dal Suo terapista')+`<p style="font-size:1.6rem;font-weight:700;line-height:1.2">Ogni ora, per 3 minuti</p><p class="g" style="margin:8px 0 14px">Può rimandare una volta ogni esercizio, di 10 minuti.</p>`+Object.values(EX).map(e=>`<div class="row">${chair(e.p,0,112)}<div><b>${e.n}</b></div></div>`).join('')+`<p style="margin:22px 0 14px">Il terapista segue il Suo piano di esercizi. Può fare una domanda se vuole cambiare qualcosa.</p><button class="b o" data-a="go" data-k="ask">Faccia una domanda</button>`,
+plan:()=>hd('Piano','Deciso dal Suo terapista')+`<p style="font-size:1.6rem;font-weight:700;line-height:1.2">Ogni ora, per 3 minuti</p><p class="g" style="margin:8px 0 14px">Può rimandare ogni esercizio fino a tre volte, di 10 minuti.</p>`+Object.values(EX).map(e=>`<div class="row">${chair(e.p,0,112)}<div><b>${e.n}</b></div></div>`).join('')+`<p style="margin:22px 0 14px">Il terapista segue il Suo piano di esercizi. Può fare una domanda se vuole cambiare qualcosa.</p><button class="b o" data-a="go" data-k="ask">Faccia una domanda</button>`,
 journal:()=>hd('Diario','Per annotare come si sente')+`<button class="b" data-a="go" data-k="add">Aggiungi una nota</button><div style="margin-top:14px">${S.log.map(l=>`<div class="row" style="display:block"><p class="g">${l.t}</p><b>${l.a}</b><p>${esc(l.b)}</p>${l.u?'<p class="urg" style="margin-top:4px">Segnalato al terapista</p>':''}</div>`).join('')}</div>`,
 add:()=>{const P=['Spalle','Zona lombare','Glutei','Cosce','Talloni'],on=k=>S.where===k?'var(--main)':'#D3DED5';
 return hd(S.q?'Domanda':'Nuova nota','Giovedì 26 maggio')+(S.q?'':`<h2 style="margin-top:0">Dove sente fastidio?</h2><div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 100 220" style="width:104px;flex:none" aria-hidden="true"><circle cx="50" cy="18" r="14" fill="#D3DED5"/><rect x="20" y="37" width="60" height="22" rx="11" fill="${on('Spalle')}"/><path d="M14 52v52M86 52v52" stroke="#D3DED5" stroke-width="11" stroke-linecap="round"/><rect x="29" y="61" width="42" height="18" rx="4" fill="#D3DED5"/><rect x="29" y="81" width="42" height="21" rx="4" fill="${on('Zona lombare')}"/><rect x="27" y="104" width="46" height="26" rx="11" fill="${on('Glutei')}"/><path d="M39 140v26M61 140v26" stroke="${on('Cosce')}" stroke-width="17" stroke-linecap="round"/><path d="M39 183v10M61 183v10" stroke="#D3DED5" stroke-width="14" stroke-linecap="round"/><path d="M39 209h0M61 209h0" stroke="${on('Talloni')}" stroke-width="16" stroke-linecap="round"/></svg><div class="chips">${P.map(p=>`<button data-a="where" data-k="${p}" aria-pressed="${S.where===p}">${p}</button>`).join('')}</div></div>
@@ -146,20 +198,22 @@ const tabs={today:'today',swap:'today',progress:'progress',plan:'plan',journal:'
 const draw=()=>{const m=app.querySelector('main'),y=m&&prev===S.v?m.scrollTop:0,t=tabs[S.v];
 app.innerHTML=`<main class="${prev===S.v?'':'new'}">${V[S.v]()}</main>`+(t?`<nav aria-label="App">${Object.keys(I).map(k=>`<button data-a="go" data-k="${k}" ${t===k?'aria-current="page"':''}>${ico(k)}${{today:'Oggi',progress:'Progressi',plan:'Piano',journal:'Diario'}[k]}</button>`).join('')}</nav>`:'');
 app.querySelector('main').scrollTop=y;if(prev&&prev!==S.v)app.querySelector('h1').focus({preventScroll:true});prev=S.v};
-const run=()=>{S.v='run';draw();const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
-tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.snz=0;S.v='done';tellTest({done:1});return draw()}
-document.getElementById('left').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;app.querySelectorAll('#rs i').forEach((e,i)=>e.classList.toggle('on',(180-s)/15>i))},location.hash==='#demo'?70:1000)};
+const say=(e,d)=>{if(e==='done')tellTest({done:1})};
 const tellTest=m=>{if(parent!==self)parent.postMessage({alba:m},location.origin)};
 let pd=null;app.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);app.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<10&&!e.target.closest('button,textarea'))tellTest({miss:1,v:S.v});pd=null});
-addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.show){S.v=e.data.show;draw()}});
+const ring=()=>{clearTimeout(back);S.v='ring';prev='';draw();app.classList.remove('buzz');void app.offsetWidth;app.classList.add('buzz');say('ring',{n:S.sn})};
+const run=()=>{S.v='run';draw();say('start',{p:EX[S.day[cur()][1]].p,n:EX[S.day[cur()][1]].n});const p=EX[S.day[cur()][1]].p;let s=180;requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('#fig [data-j]').forEach(g=>g.style.transform=`rotate(${p[g.dataset.j]}deg)`)));
+tick0=setInterval(()=>{s-=1;if(s<=0){clearInterval(tick0);S.day[cur()][2]=1;S.sn=0;S.v='done';say('done',{n:S.day.filter(x=>x[2]).length});return draw()}
+document.getElementById('left').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;app.querySelectorAll('#rs i').forEach((e,i)=>e.classList.toggle('on',(180-s)/15>i))},location.hash==='#demo'?70:1000)};
 app.addEventListener('input',e=>{if(e.target.id==='note')S.note=e.target.value});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,a=b.dataset.a;tellTest({a,k,v:S.v,same:a==='pick'&&S.day[cur()][1]===k});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,a=b.dataset.a;tellTest({a,k,v:S.v,same:a==='pick'&&S.day[cur()][1]===k});if(a!=='size')clearTimeout(back);
 if(a==='size'){document.documentElement.classList.toggle('big');return}
 if(a==='start')return run();
-if(a==='stop'){clearInterval(tick0);S.v='today'}
-if(a==='go'){if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}if(a==='snz')S.snz=1;if(a==='unsnz')S.snz=0;
+if(a==='ob'){S.ob+=+k;prev=''}if(a==='stop'){clearInterval(tick0);S.v='today';say('stop')}if(a==='snz'){S.sn++;S.v='wait';say('snooze',{n:S.sn});back=setTimeout(ring,WAIT)}if(a==='send')say('send');
+if(a==='go'){if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}
 if(a==='pick'){S.day[cur()][1]=k;S.v='today'}if(a==='per')S.per=k;if(a==='d')S.d=+k;if(a==='send')S.sent=1;if(a==='where')S.where=k;if(a==='pain')S.pain=k;if(a==='tell')S.tell=!S.tell;
-if(a==='save'){S.log.unshift({t:'Oggi',a:S.q?'Domanda per il terapista':`${S.where}, dolore ${S.pain.toLowerCase()}`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
+if(a==='save'){say('save',{shared:S.tell,q:!!S.q,a:S.q?'Question':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note});S.log.unshift({t:'Oggi',a:S.q?'Domanda per il terapista':`${S.where}, dolore ${S.pain.toLowerCase()}`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
 draw();const f=[...app.querySelectorAll('[data-a]')].find(x=>x.dataset.a===a&&x.dataset.k===k);if(f&&!['go','pick','save','stop'].includes(a))f.focus({preventScroll:true})});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.show){clearInterval(tick0);clearTimeout(back);S.sn=0;S.v=e.data.show;draw()}});
 draw();
 }</script></body></html>
