@@ -208,10 +208,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
 if(a==='size'){document.documentElement.classList.toggle('big');return}
 if(a==='start')return run();
 if(a==='ob'){S.ob+=+k;prev=''}if(a==='stop'){clearInterval(tick0);S.v='today';say('stop')}if(a==='snz'){S.sn++;S.v='wait';say('snooze',{n:S.sn});back=setTimeout(ring,WAIT)}if(a==='send')say('send');
-if(a==='go'){if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}
+if(a==='go'){if(S.v==='hello')say('ready');if(k==='ask'||k==='add'){S.q=k==='ask';S.tell=S.q}S.v=k==='ask'?'add':k==='swap'&&cur()<0?'today':k}
 if(a==='pick'){S.day[cur()][1]=k;S.v='today'}if(a==='per')S.per=k;if(a==='d')S.d=+k;if(a==='send')S.sent=1;if(a==='where')S.where=k;if(a==='pain')S.pain=k;if(a==='tell')S.tell=!S.tell;
 if(a==='save'){say('save',{shared:S.tell,q:!!S.q,a:S.q?'Question':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note});S.log.unshift({t:'Today',a:S.q?'Question for my therapist':`${S.where}, ${S.pain.toLowerCase()} pain`,b:S.note,u:S.tell});S.note='';S.tell=false;S.v='journal'}
 draw();const f=[...app.querySelectorAll('[data-a]')].find(x=>x.dataset.a===a&&x.dataset.k===k);if(f&&!['go','pick','save','stop'].includes(a))f.focus({preventScroll:true})});
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||!V[e.data.albaGo])return;clearInterval(tick0);clearTimeout(back);S.q=false;S.tell=false;if(e.data.albaGo==='ring'){S.sn=0;return ring()}S.v=e.data.albaGo;draw()});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||!V[e.data.albaGo])return;clearInterval(tick0);clearTimeout(back);S.q=false;S.tell=false;if(e.data.albaGo==='ring'){S.sn=0;return ring()}if(e.data.albaGo==='hello'){S.ob=0;prev=''}S.v=e.data.albaGo;draw()});
 draw();
 }</script></body></html>
